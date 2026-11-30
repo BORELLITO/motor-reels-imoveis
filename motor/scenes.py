@@ -75,11 +75,8 @@ class FotoCena:
         ctx = self.ctx
         if self.modo == "painel":
             base = self.bg.copy()
-            if False:
-                pass
-            else:
-                fg = M.quadro(self.img_hi, "painel_out" if self.inverso else "painel_in", t / self.dur, (ctx.W, self.bh),
-                              aspect=self.img.width / self.img.height)
+            fg = M.quadro(self.img_hi, "painel_out" if self.inverso else "painel_in", t / self.dur, (ctx.W, self.bh),
+                          aspect=self.img.width / self.img.height)
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
         elif self.cam25 is not None:               # câmera 2.5D: mesmo preset + paralaxe mínima e suave
             base = Image.fromarray(self.cam25.frame(self.preset, t / self.dur, self.size, self.foco))

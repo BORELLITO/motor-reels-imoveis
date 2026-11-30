@@ -7,9 +7,9 @@ Tudo em Python + ffmpeg. **Custo: zero** (sem API paga, sem IA generativa — s�
 ## Botão START (3 comandos)
 ```bash
 pip install -r requirements.txt     # 1x (ffmpeg precisa estar instalado)
-cp jobs/exemplo.json jobs/minha-casa.json   # edite tipo, bairro, dados, rótulos
+cp jobs/modelo_premium.json jobs/minha-casa.json   # modelo no padrão do vídeo aprovado: edite tipo, bairro, rótulos, gancho
 # coloque as fotos em fotos/minha-casa/  (1.jpg, 2.jpg, 3.jpg ...)
-python run.py jobs/minha-casa.json --previa   # prévia rápida 540x960
+python run.py jobs/minha-casa.json --previa   # prévia rápida 720x1280
 python run.py jobs/minha-casa.json            # final 1080x1920  -> saida/minha-casa.mp4
 python run.py jobs/minha-casa.json --dry      # só plano + compliance (não renderiza)
 ```
@@ -21,7 +21,7 @@ python run.py jobs/minha-casa.json --dry      # só plano + compliance (não ren
 `camera` ("2.5d") / `cameras` por foto, `movimentos` ({"2": "pan_lr_amplo"}), `movimentos_auto` ({"seed": 11, "fixos": {...}, "laterais": {"14": "lr"}} — sorteio reproduzível),
 `transicoes` ("editorial" | "premium" | "cinematografico"), `transicao_s`, `transicoes_fixas` ({"12": ["dipblack", 0.9]}),
 `foco`, `enquadramento(s)`, `cta`, `arroba`, `autorizacao_proprietario`, `identificacao_log_confirmada`.
-**Só aparece no vídeo o que estiver no job** — nada é inventado. Exemplo real completo: `jobs/sobrado1_cheia.json`.
+**Só aparece no vídeo o que estiver no job** — nada é inventado. Exemplo real completo: `jobs/sobrado1_cheia.json`. `jobs/sobrado1.json` é uma versão antiga (modo painel), só histórico.
 
 ## Auditoria automática
 O render **final** (1080×1920) roda sozinho `motor/auditoria.py` e grava `saida/<slug>_auditoria.txt`: resolução, 60 fps, h264/bt709, mudo,

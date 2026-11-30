@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BOTÃO START:  python run.py jobs/minha-casa.json            (vídeo final 1080x1920)
-                 python run.py jobs/minha-casa.json --previa   (540x960, rápido)
+                 python run.py jobs/minha-casa.json --previa   (720x1280, rápido)
                  python run.py jobs/minha-casa.json --dry      (só plano + compliance)"""
 import argparse, json, sys
 from pathlib import Path

@@ -1,0 +1,37 @@
+{
+  "slug": "modelo_premium",
+  "tipo": "Sobrado",
+  "bairro": "",
+  "cidade": "Americana",
+  "dados": {},
+  "diferenciais": [],
+  "rotulos": {
+    "1": "Fachada"
+  },
+  "gancho": {
+    "linhas": [
+      "LINHA 1 DO GANCHO",
+      "LINHA 2 DO GANCHO"
+    ],
+    "destaque": "",
+    "detalhe": ""
+  },
+  "legenda_gancho": "",
+  "publico": "comprador",
+  "acabamento": "suave",
+  "camera": "2.5d",
+  "cameras": {},
+  "enquadramento": "cobrir",
+  "enquadramentos": {},
+  "foto_s": 5.0,
+  "transicoes": "cinematografico",
+  "movimentos_auto": {
+    "seed": 11,
+    "fixos": {},
+    "laterais": {}
+  },
+  "cta": "VENDER",
+  "arroba": "@victorborelli.imoveis",
+  "autorizacao_proprietario": false,
+  "identificacao_log_confirmada": true
+}
