@@ -1,0 +1,16 @@
+{
+  "slug": "exemplo",
+  "tipo": "Sobrado",
+  "bairro": "Jardim Exemplo",
+  "cidade": "Americana",
+  "dados": {"quartos": 3, "suites": 1, "vagas": 2, "area_m2": 180},
+  "diferenciais": [],
+  "rotulos": {"2": "Sala", "4": "Cozinha"},
+  "foco": {},
+  "movimentos": {},
+  "transicoes": "dinamico",
+  "cta": "VENDER",
+  "arroba": "@victorborelli.imoveis",
+  "autorizacao_proprietario": true,
+  "identificacao_log_confirmada": false
+}

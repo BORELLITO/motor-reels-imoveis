@@ -1,0 +1,57 @@
+"""CAMADA 2 — Movimento de câmera (Ken Burns) sobre foto estática, sub-pixel e com easing."""
+import math
+
+PRESETS = {
+    # z0,z1 = zoom; px = posição da janela no espaço livre (0..1) para pans
+    "zoom_in":  dict(z=(1.00, 1.20), kind="zoom"),
+    "zoom_out": dict(z=(1.20, 1.00), kind="zoom"),
+    "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
+    "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
+    "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
+    "tilt_down": dict(z=(1.10, 1.10), kind="tilt", py=(0.15, 0.85)),
+}
+
+
+def ease(t):
+    t = min(1.0, max(0.0, t))
+    return 0.5 - 0.5 * math.cos(math.pi * t)       # senoidal, partida/chegada suaves
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def janela_base(W, H):
+    """Janela 9:16 máxima dentro da foto (cobre a tela)."""
+    if W / H >= 9 / 16:
+        return H * 9 / 16, H
+    return W, W * 16 / 9
+
+
+def escolher(i, W, H, forcado=None):
+    if forcado in PRESETS:
+        return forcado
+    if W / H >= 9 / 16 * 1.6:      # bem paisagem: pan mostra mais da cena
+        return ["pan_lr", "zoom_in", "pan_rl", "zoom_out"][i % 4]
+    return ["zoom_in", "tilt_up", "zoom_out", "tilt_down"][i % 4]
+
+
+def quadro(img, preset, t01, size, foco=(0.5, 0.5)):
+    """Recorta (com caixa fracionária) a janela animada e redimensiona para `size`."""
+    W, H = img.size
+    p = PRESETS[preset]
+    e = ease(t01)
+    ww0, wh0 = janela_base(W, H)
+    z = lerp(p["z"][0], p["z"][1], e)
+    ww, wh = ww0 / z, wh0 / z
+    cx, cy = foco[0] * W, foco[1] * H
+    left = cx - ww / 2
+    top = cy - wh / 2
+    if p["kind"] == "pan":
+        left = lerp(p["px"][0], p["px"][1], e) * (W - ww)
+    elif p["kind"] == "tilt":
+        top = lerp(p["py"][0], p["py"][1], e) * (H - wh)
+    left = min(max(left, 0), W - ww)
+    top = min(max(top, 0), H - wh)
+    from PIL import Image
+    return img.resize(size, Image.BICUBIC, box=(left, top, left + ww, top + wh))

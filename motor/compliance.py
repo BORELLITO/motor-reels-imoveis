@@ -1,0 +1,37 @@
+"""CAMADA 7 — Portão de compliance (regras do projeto: nada inventado, sem dado pessoal)."""
+import re
+
+PADROES_PROIBIDOS = [
+    (r"\b(rua|av\.?|avenida|travessa|alameda|rodovia|estrada)\b", "endereço (rua/avenida)"),
+    (r"\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}", "telefone"),
+    (r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", "CPF"),
+    (r"\bcreci\s*[:\-]?\s*\d+", "CRECI digitado (usar só se a LOG definir)"),
+]
+
+
+def _textos(job):
+    for k in ("tipo", "bairro", "cidade", "titulo", "cta", "arroba"):
+        if job.get(k):
+            yield k, str(job[k])
+    for k, v in (job.get("rotulos") or {}).items():
+        yield f"rotulos[{k}]", str(v)
+    for i, v in enumerate(job.get("diferenciais") or []):
+        yield f"diferenciais[{i}]", str(v)
+
+
+def checar(job):
+    """Retorna (status, bloqueios, avisos). status: LIBERADO | LIBERADO COM AVISOS | BLOQUEADO."""
+    bloqueios, avisos = [], []
+    if not job.get("autorizacao_proprietario"):
+        bloqueios.append("autorizacao_proprietario != true (proprietário não autorizou/ não confirmado)")
+    for campo, txt in _textos(job):
+        for pad, nome in PADROES_PROIBIDOS:
+            if re.search(pad, txt, re.I):
+                bloqueios.append(f"{campo}: contém {nome}")
+    if not job.get("identificacao_log_confirmada"):
+        avisos.append("Confirmar com a LOG a identificação exigida no anúncio (nome/CRECI do responsável) antes de postar.")
+    for k in ("tipo", "bairro"):
+        if not job.get(k):
+            avisos.append(f"Campo '{k}' vazio: o título ficará genérico.")
+    status = "BLOQUEADO" if bloqueios else ("LIBERADO COM AVISOS" if avisos else "LIBERADO")
+    return status, bloqueios, avisos

@@ -1,0 +1,7 @@
+# NUNCA versionar fotos de proprietários nem vídeos gerados (privacidade)
+fotos/*
+!fotos/.gitkeep
+saida/*
+!saida/.gitkeep
+__pycache__/
+*.pyc

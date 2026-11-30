@@ -1,0 +1,64 @@
+"""CAMADA 0 — Configuração e identidade visual (única fonte de verdade)."""
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+
+# Paleta aprovada (navy = confiança/competência, âmbar = destaque, off-white = leitura)
+NAVY = (16, 34, 58)
+AMBER = (242, 181, 68)
+OFFWHITE = (245, 241, 234)
+WHITE = (255, 255, 255)
+
+FONT_DIRS = ["/usr/share/fonts/opentype/inter/", str(ASSETS / "fonts") + "/",
+             "/usr/share/fonts/truetype/dejavu/"]
+FONT_FILES = {"black": "Inter-Black.otf", "xbold": "Inter-ExtraBold.otf",
+              "bold": "Inter-Bold.otf", "semi": "Inter-SemiBold.otf", "reg": "Inter-Regular.otf"}
+FONT_FALLBACK = "DejaVuSans-Bold.ttf"
+
+# Ritmo
+TRANSICAO_S = 0.5          # duração da transição entre cenas
+FOTO_S = 2.3               # duração padrão por foto
+TETO_FOTOS_S = 26.0        # teto do tempo total só de fotos
+FOTO_MIN_S = 1.5
+CARD_S = 2.8
+FECHAMENTO_S = 3.8
+
+TRANSICOES = {
+    "dinamico": ["fade", "wipe", "zoomthru", "push", "iris", "slideup"],
+    "suave": ["fade", "zoomthru"],
+}
+
+# Identidade fixa
+MARCA_TOPO = "VICTOR BORELLI · CAPTADOR"
+REGIAO = "Americana · Santa Bárbara · Nova Odessa"
+HANDLE = "@victorborelli.imoveis"
+LOGO = ASSETS / "log_logo.png"
+MUSICA_PADRAO = ASSETS / "trilha_bossa.m4a"
+
+
+@dataclass
+class Ctx:
+    """Contexto de render (full ou prévia). S = escala sobre o desenho 1080x1920."""
+    W: int = 1080
+    H: int = 1920
+    fps: int = 30
+    crf: int = 20
+    preset: str = "veryfast"
+    max_side: int = 2600
+
+    @property
+    def S(self):
+        return self.W / 1080
+
+    def px(self, n):
+        return max(1, int(round(n * self.S)))
+
+
+def ctx_full():
+    return Ctx()
+
+
+def ctx_previa():
+    return Ctx(W=540, H=960, fps=24, crf=26, preset="ultrafast", max_side=1400)
