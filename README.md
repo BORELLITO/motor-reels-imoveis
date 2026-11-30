@@ -16,8 +16,8 @@ python run.py jobs/minha-casa.json --dry      # só plano + compliance (não ren
 
 ## O que o job aceita (tudo opcional, exceto tipo/bairro/autorização)
 `tipo`, `bairro`, `cidade`, `dados` (quartos, suites, banheiros, vagas, area_m2, terreno_m2), `diferenciais`, `rotulos` ({"3": "Sala"}),
-`gancho` ({"linhas": [...], "destaque", "detalhe", "preco"} — texto de abertura), `legenda_gancho` (1ª linha da legenda), `publico`,
-`foto_s` + `duracoes` ({"3": 5.0} duração por cômodo; uniforme = mais profissional), `acabamento` ("fiel" | "suave" | "filme"),
+`gancho` ({"linhas": [...], "destaque", "detalhe", "preco"}; se faltar, é gerado só com tipo/cidade/área/bairro/preco; `false` desliga), `preco` (só se informado), `legenda_gancho`, `publico`, `layout` ("auto" | classico | direita | centro | editorial | espelho — posição do gancho, da etiqueta de cômodo e da capa; travado no vídeo, varia entre vídeos),
+`foto_s` (número ou "auto") + `duracoes` ({"3": 5.0} duração por cômodo; uniforme = mais profissional), `acabamento` ("fiel" | "suave" | "filme"),
 `camera` ("2.5d") / `cameras` por foto, `movimentos` ({"2": "pan_lr_amplo"}), `movimentos_auto` ({"seed": 11, "fixos": {...}, "laterais": {"14": "lr"}} — sorteio reproduzível),
 `transicoes` ("editorial" | "premium" | "cinematografico"), `transicao_s`, `transicoes_fixas` ({"12": ["dipblack", 0.9]}),
 `foco`, `enquadramento(s)`, `cta`, `arroba`, `autorizacao_proprietario`, `identificacao_log_confirmada`.

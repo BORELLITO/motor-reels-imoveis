@@ -3,14 +3,16 @@ import subprocess, tempfile, time
 from dataclasses import replace
 from pathlib import Path
 import numpy as np
-from . import config as C, ingest, depth as profundidade, motion as M, transitions as T, audio, compliance, scenes
+from . import config as C, ingest, depth as profundidade, motion as M, transitions as T, audio, compliance, scenes, layouts, gancho as gancho_mod
 from .grade import Grade
 
 
 def montar_cenas(job, fotos, ctx, avisos_cam=None):
     avisos_cam = [] if avisos_cam is None else avisos_cam
     n = len(fotos)
-    if job.get("foto_s"):                           # duração fixa por foto (vídeo de casa completa, mais lento)
+    if str(job.get("foto_s")) == "auto":            # uniforme, mas ajustada ao nº de fotos p/ o vídeo ficar em ~85 s (máx. 5 s, mín. 3,5 s por cômodo)
+        dur_foto = round(min(5.0, max(3.5, 79.0 / max(n, 1) + 0.9)), 2)
+    elif job.get("foto_s"):                         # duração fixa por foto (vídeo de casa completa, mais lento)
         dur_foto = float(job["foto_s"])
     else:
         dur_foto = C.FOTO_S if n * C.FOTO_S <= C.TETO_FOTOS_S else max(C.FOTO_MIN_S, C.TETO_FOTOS_S / n)
@@ -28,6 +30,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
     enq_pad = job.get("enquadramento", "cobrir")
     titulo = job.get("titulo")
     tipo = (job.get("tipo") or "Casa"); bairro = job.get("bairro") or ""; cidade = job.get("cidade") or "Americana"
+    lay_nome, lay = layouts.escolher(job)
     lista = []
     for i, (num, path) in enumerate(fotos):
         img = ingest.carregar(path, ctx.max_side)
@@ -45,7 +48,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
             dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
             avisos_cam.append(origem)
         lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep,
-                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho))
+                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho, layout=lay))
     if job.get("dados") or job.get("diferenciais"):
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE), publico=job.get("publico", "comprador")))
@@ -80,6 +83,7 @@ def linha_do_tempo(cenas, tss):
 
 def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     ctx = replace(ctx, trans_s=float(job.get("transicao_s", C.TRANSICAO_S)))   # sem estado global
+    job = gancho_mod.completar(job)              # gancho padrão com dados do job (se faltar); passa pelo compliance abaixo
     status, bloqueios, avisos = compliance.checar(job)
     fotos, av2 = ingest.listar(pasta_fotos)
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
@@ -98,7 +102,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     starts, total = linha_do_tempo(cenas, tss)
     if total > 90:
         avisos.append(f"Vídeo com {total:.0f}s: acima de 90s a retenção costuma cair. Reduza duracoes ou o número de fotos.")
-    info = dict(status=status, avisos=avisos, fotos=len(fotos), cenas=len(cenas),
+    info = dict(status=status, avisos=avisos, layout=layouts.escolher(job)[0], fotos=len(fotos), cenas=len(cenas),
                 duracao_s=round(total, 1), transicoes=trans)
     if dry:
         return info

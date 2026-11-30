@@ -13,6 +13,7 @@
 | 7 | `motor/compliance.py` | Bloqueia sem autorização / com endereço, telefone, CPF; avisa sobre identificação LOG |
 | 8 | `motor/scenes.py` | FotoCena (título/rótulo), CardCena (dados), FechamentoCena (CTA + assinatura + logo LOG) |
 | 9 | `motor/render.py` | Linha do tempo, transições, pipe de frames → ffmpeg, mux de áudio |
+| 8b | `motor/layouts.py`, `motor/gancho.py`, `motor/capa.py` | 5 layouts (gancho/etiqueta/capa em posições diferentes, travados por vídeo), gancho automático só com dados do job, capa 1080×1920 na zona segura 3:4 |
 | 10 | `motor/auditoria.py` | Auditoria pós-render do final (formato, fps, cor, mudo, sincronia, pretos/congelados/saltos) → `_auditoria.txt` |
 | — | `run.py` | CLI (START) |
 

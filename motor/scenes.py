@@ -13,9 +13,10 @@ def _a_out(t, dur, d=0.4):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
+        lay = layout or dict(h="left", hook="baixo", label="esq")
         if modo != "painel" and preset in M.PRESETS and M.PRESETS[preset].get("kind") in ("pan", "free"):
             self.preset = preset = M.normalizar(preset, img.width, img.height, foco, ctx.W / ctx.H, ctx.W, dur, alvo=(36.0 if gancho else 52.0))
         self.depth = depth
@@ -35,6 +36,8 @@ class FotoCena:
         d = 0
         dl = px(100)                               # TRAVA: etiqueta sempre no mesmo ponto (canto inferior esquerdo, y≈1512), em qualquer enquadramento
         self.fundo = G.scrim(ctx, int(ctx.H * 0.36), ctx.H, 0.78) if (titulo or gancho) else None
+        if gancho and lay["hook"] == "topo":
+            self.fundo = G.scrim(ctx, 0, int(ctx.H * 0.46), 0.66, topo=True)
         if modo == "painel":                    # texto fora da foto: título acima do painel, rótulo abaixo
             topo_b = (ctx.H - self.bh) // 2
             if titulo and topo_b >= px(420):
@@ -52,24 +55,31 @@ class FotoCena:
         self.gancho = None
         if gancho:                              # gancho de abertura: cada elemento entra com efeito próprio
             # 4 níveis (Inter, só variação de peso/tamanho): gancho > convite > características > preço
-            x0, y = px(72), px(1050); E = []                # sobre o piso (parte baixa), preservando a fachada
+            al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
+            y = px(1050) if lay["hook"] == "baixo" else px(340); E = []   # embaixo (piso) ou no alto (abaixo da marca), conforme o layout
             linhas = gancho.get("linhas") or []
             hl = int(px(58) * 1.16)
             for k, ln in enumerate(linhas):
-                E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
+                E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, align=al, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
             y += hl * len(linhas) + px(30)
             if gancho.get("destaque"):
-                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
+                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, align=al, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
             if gancho.get("detalhe"):
-                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
+                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, align=al, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
             if gancho.get("preco"):
-                pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), maxw=936)
+                pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), align=al, maxw=936)
                 E.append((pr, "fade", 2.2, 0.9))
-                E.append((G.caixa(ctx, x0, int(y) + pr.im.height + px(8), pr.im.width, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
+                xl, wl = (x0, pr.im.width) if al == "left" else (pr.x + 6, pr.im.width - 12)
+                E.append((G.caixa(ctx, xl, int(y) + pr.im.height + px(8), wl, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
             self.gancho = E
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
-            self.rotulo = (G.etiqueta(ctx, rotulo, 64, 1412 + 100),)
+            L = G.etiqueta(ctx, rotulo, 64, 1412 + 100)                      # posição TRAVADA no vídeo todo; o layout escolhe o lado
+            if lay["label"] == "dir":
+                L.x = ctx.W - px(64) - L.im.width + 2
+            elif lay["label"] == "centro":
+                L.x = (ctx.W - L.im.width) // 2
+            self.rotulo = (L,)
 
     def frame(self, t):
         ctx = self.ctx

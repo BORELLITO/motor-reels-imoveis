@@ -37,7 +37,19 @@ def teste_unitarios():
         st, bl, _ = compliance.checar({**base, **extra})
         assert st == "BLOQUEADO" and bl, (extra, st, bl)
     assert compliance.checar({**base, "gancho": {"linhas": ["SOBRADO EM AMERICANA"], "preco": "R$ 1.100.000,00"}})[0] == "LIBERADO"
+    from motor import gancho, layouts
+    g = gancho.completar({**base, "slug": "x1", "dados": {"area_m2": 180}, "preco": "R$ 500.000,00"})
+    assert g["gancho"]["linhas"] and g["gancho"]["detalhe"].startswith("180 m²") and g["gancho"]["preco"] == "R$ 500.000,00", g["gancho"]
+    assert compliance.checar(g)[0] != "BLOQUEADO", "gancho automático nunca pode violar o compliance"
+    assert gancho.completar({**base, "gancho": False}).get("gancho") is False
+    assert gancho.completar({**base, "tipo": "Casa", "slug": "q"})["gancho"]["linhas"], "gênero conhecido"
+    assert "preco" not in gancho.completar({**base, "slug": "y"})["gancho"], "preço só se informado"
+    assert layouts.escolher({"layout": "auto", "slug": "abc"})[0] == layouts.escolher({"layout": "auto", "slug": "abc"})[0]
+    assert layouts.escolher({})[0] == "classico" and layouts.escolher({"layout": "xyz"})[0] == "classico"
     print("unitários OK")
+
+
+from motor.gancho import completar as gancho_mod_completar
 
 
 if __name__ == "__main__":
@@ -51,14 +63,15 @@ if __name__ == "__main__":
     r = render.produzir(job, tmp, out, C.ctx_previa())
     print(json.dumps(r, ensure_ascii=False, indent=1))
     bloq = render.produzir({**job, "autorizacao_proprietario": False, "tipo": "Casa na Rua Tal"}, tmp, out, C.ctx_previa(), dry=True)
-    assert bloq["status"] == "BLOQUEADO" and len(bloq["bloqueios"]) == 2, bloq
+    assert bloq["status"] == "BLOQUEADO" and len(bloq["bloqueios"]) >= 2, bloq   # o endereço em `tipo` também contamina o gancho automático: bloqueado nos dois
     print("compliance OK:", bloq["bloqueios"])
 
     # job com recursos novos: 2.5D (heurística no CI), gancho, durações uniformes, transições cinema, dipblack, auditoria
     job2 = {**job, "slug": "novo", "camera": "2.5d", "transicoes": "cinematografico", "transicoes_fixas": {"2": ["dipblack", 0.9]},
-            "duracoes": {str(i): 2.0 for i in range(1, 7)}, "foto_s": 2.0, "acabamento": "suave",
+            "duracoes": {str(i): 2.0 for i in range(1, 7)}, "foto_s": 2.0, "layout": "espelho", "preco": "R$ 400.000,00", "acabamento": "suave",
             "movimentos_auto": {"seed": 3, "fixos": {}, "laterais": {"3": "lr"}},
             "gancho": {"linhas": ["SOBRADO", "EM AMERICANA"], "destaque": "VEM CONFERIR!", "detalhe": "180 m²"}, "legenda_gancho": "Procurando sobrado em Americana?"}
+    job3 = {k: v for k, v in job2.items() if k not in ("gancho", "legenda_gancho")}; job3.update(slug="auto1", layout="auto", foto_s="auto")
     dry = render.produzir(job2, tmp, out, C.ctx_previa(), dry=True)
     assert dry["status"].startswith("LIBERADO") and dry["cenas"] >= 7, dry
     assert "dipblack" in dry["transicoes"], dry["transicoes"]
@@ -71,3 +84,14 @@ if __name__ == "__main__":
     assert not falhas, falhas
     bloq2 = render.produzir({**job2, "gancho": {"linhas": ["Rua das Flores, 123"]}}, tmp, out, C.ctx_previa(), dry=True)
     print("job novo OK:", dry["duracao_s"], "s;", "gancho com endereço ->", bloq2["status"])
+    dry3 = render.produzir(job3, tmp, out, C.ctx_previa(), dry=True)      # gancho automático + layout auto + duração auto
+    assert dry3["status"].startswith("LIBERADO") and dry3["layout"] in __import__("motor.layouts", fromlist=["x"]).LAYOUTS, dry3
+    from motor import ingest, capa as capa_mod
+    fts, _ = ingest.listar(tmp)
+    for nome in ("classico", "direita", "centro", "editorial", "espelho"):   # cada layout: cena de abertura + capa na zona segura (sem render de vídeo: rápido)
+        jj = gancho_mod_completar({**job3, "layout": nome, "camera": "normal"})
+        cs = render.montar_cenas(jj, fts[:3], C.ctx_previa(), [])
+        assert cs[0].frame(3.7).size == (720, 1280) and cs[1].frame(1.5).size == (720, 1280)
+        rc = capa_mod.gerar(cs[0], C.ctx_previa(), str(tmp / f"capa_{nome}.png"), jj)
+        assert rc["ok"], (nome, rc)
+    print("layouts OK")

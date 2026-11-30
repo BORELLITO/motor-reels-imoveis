@@ -8,22 +8,13 @@
   "rotulos": {
     "1": "Fachada"
   },
-  "gancho": {
-    "linhas": [
-      "LINHA 1 DO GANCHO",
-      "LINHA 2 DO GANCHO"
-    ],
-    "destaque": "",
-    "detalhe": ""
-  },
-  "legenda_gancho": "",
   "publico": "comprador",
   "acabamento": "suave",
   "camera": "2.5d",
   "cameras": {},
   "enquadramento": "cobrir",
   "enquadramentos": {},
-  "foto_s": 5.0,
+  "foto_s": "auto",
   "transicoes": "cinematografico",
   "movimentos_auto": {
     "seed": 11,
@@ -33,5 +24,8 @@
   "cta": "VENDER",
   "arroba": "@victorborelli.imoveis",
   "autorizacao_proprietario": false,
-  "identificacao_log_confirmada": true
+  "identificacao_log_confirmada": true,
+  "layout": "auto",
+  "preco": "",
+  "_ajuda": "gancho: opcional (se faltar, o motor gera com tipo/cidade/área/bairro/preco). layout: auto|classico|direita|centro|editorial|espelho. foto_s: auto|número. preco: só se o Victor informar."
 }
