@@ -1,0 +1,48 @@
+{
+ "slug": "sobrado1_cheia",
+ "tipo": "Sobrado",
+ "bairro": "",
+ "cidade": "Americana",
+ "dados": {},
+ "diferenciais": [],
+ "rotulos": {
+  "1": "Fachada",
+  "2": "Entrada",
+  "3": "Área gourmet",
+  "4": "Sala de estar",
+  "5": "Sala de jantar",
+  "6": "Jantar e escada",
+  "7": "Jardim interno",
+  "8": "Cozinha",
+  "9": "Banheiro",
+  "10": "Lavanderia",
+  "11": "Área externa",
+  "12": "Escada",
+  "13": "Piso superior",
+  "14": "Quarto",
+  "15": "Banheiro",
+  "16": "Quarto",
+  "17": "Varanda",
+  "18": "Quarto",
+  "19": "Banheiro",
+  "20": "Banheiro"
+ },
+ "foco": {
+  "1": [
+   0.4,
+   0.5
+  ]
+ },
+ "movimentos": {},
+ "publico": "comprador",
+ "transicoes": "dinamico",
+ "transicao_s": 0.7,
+ "foto_s": 3.0,
+ "enquadramento": "cobrir",
+ "camera": "2.5d",
+ "acabamento": "fiel",
+ "cta": "VENDER",
+ "arroba": "@victorborelli.imoveis",
+ "autorizacao_proprietario": true,
+ "identificacao_log_confirmada": true
+}

@@ -64,7 +64,8 @@ class FotoCena:
                               aspect=self.img.width / self.img.height)
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
         elif self.depth is not None:               # câmera 2.5D (paralaxe por profundidade)
-            base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco))
+            base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco,
+                                                     lateral=self.lateral, zoom=0.09, inverso=self.inverso))
         else:
             base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:
