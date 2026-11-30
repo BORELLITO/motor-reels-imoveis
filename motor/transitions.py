@@ -16,6 +16,7 @@ def _xy(h, w):
 
 def _zoom(a, s):
     """Zoom central em array uint8 (s>=1)."""
+    s = max(float(s), 1.0)
     h, w = a.shape[:2]
     cw, ch = w / s, h / s
     l, t = (w - cw) / 2, (h - ch) / 2

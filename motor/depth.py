@@ -44,6 +44,20 @@ def _heuristica(img):
     return _norm(cv2.resize(d, img.size, interpolation=cv2.INTER_LINEAR))
 
 
+SHA256 = "2df6223f206b5164e21f664ace61dabeb9bb6a49b8b5a3e00510b4807d0f5b04"
+_ok_sha = {}
+
+
+def checksum_ok():
+    """True se o modelo presente é exatamente o Depth Anything V2 Small esperado (verificado 1x por execução)."""
+    if "v" not in _ok_sha:
+        h = hashlib.sha256()
+        with open(MODELO, "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+        _ok_sha["v"] = h.hexdigest() == SHA256
+    return _ok_sha["v"]
+
+
 def disponivel():
     return MODELO.exists()
 

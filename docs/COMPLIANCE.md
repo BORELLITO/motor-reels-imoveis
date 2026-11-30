@@ -5,3 +5,6 @@
 - Dados do imóvel só vêm do job. Sem preço, prazo ou promessa de resultado.
 - Fotos de proprietários nunca vão para o Git (`.gitignore`).
 - Declaração do Victor (30/11/2026): fotos que ele envia já têm autorização e fazem parte do trabalho dele com a LOG.
+- Decisão do Victor (30/11/2026): o repositório fica **PÚBLICO** e jobs de imóveis reais (bairro e preço que ele mesmo informou) podem ser versionados. Continuam proibidos no Git: fotos, endereço, telefone, CPF, nome do proprietário, tokens/chaves. Não tornar privado nem reescrever histórico sem pedido dele.
+- O portão também checa `gancho` (linhas/destaque/detalhe/preço) e `legenda_gancho`. Cobertos por teste automático.
+- Modelo de profundidade: apenas Depth Anything V2 Small (Apache-2.0). Base/Large/Giant são CC-BY-NC (uso comercial proibido).

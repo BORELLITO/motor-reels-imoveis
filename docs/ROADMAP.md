@@ -16,3 +16,13 @@ Expandir cômodo com IA generativa cria área que não existe -> risco de public
 ## Status 2.5D (30/11/2026)
 - Depth Anything V2 Small (ONNX fp16) validado: carrega, gera profundidade coerente (~2 s/foto em CPU) e a prévia 2.5D renderizou 13,9 s sem aviso de modelo ausente.
 - Ainda NÃO testado com fotos reais de imóvel (só sintéticas). Aprovação estética pendente do Victor.
+
+
+## Status v0.8.0 (30/11/2026) — Lote 1 concluído
+Feito: 60 fps, câmera 2.5D integrada, 5 s uniformes por cômodo, transições cinema, auditoria automática no render final, SHA-256 do modelo, testes ampliados (transições, sorteio reproduzível, compliance de gancho, job 2.5D completo), repo público documentado.
+Aprovado pelo Victor: vídeo do sobrado (`jobs/sobrado1_cheia.json`). Publicação: só com aprovação dele.
+
+## Backlog (NÃO autorizado — só quando o Victor mandar "faz")
+**Lote 2**: capa automática 1080×1920 com conteúdo em y≈240–1680 (grade 3:4 do perfil corta as laterais); pré-checagem de fotos (OCR de números/placas/documentos, desfoque, resolução, duplicadas, contact sheet); medir velocidade do render antes de otimizar.
+**Lote 3**: teste opcional de upscaler (laboratório, sem alterar o vídeo aprovado); sugestão de nome de cômodo por CLIP (apenas sugestão).
+Limite de qualidade atual: fotos de origem ~1086 px de largura; originais maiores melhorariam o resultado.

@@ -89,6 +89,10 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     cenas = montar_cenas(job, fotos, ctx, origens)
     if "heuristica" in origens:
         avisos.append("Câmera 2.5D SEM modelo de profundidade (heurística, qualidade menor). Coloque models/depth_anything_v2_small.onnx para o modo real.")
+    if "onnx" in origens:
+        from . import depth
+        if not depth.checksum_ok():
+            avisos.append("models/depth_anything_v2_small.onnx tem checksum diferente do esperado: rode scripts/baixar_modelo.py.")
     plano = plano_transicoes(job, len(cenas), ctx)
     trans, tss = [p[0] for p in plano], [p[1] for p in plano]
     starts, total = linha_do_tempo(cenas, tss)
@@ -131,4 +135,10 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     from . import legenda
     saida.with_name(saida.stem + "_legenda.md").write_text(legenda.gerar(job), encoding="utf-8")
     info.update(saida=str(saida), frames=nf, render_s=round(time.time() - t0))
+    if ctx.W >= 1080:                            # render final: auditoria automática (prévia não precisa)
+        from . import auditoria
+        janelas = [(starts[i + 1], starts[i + 1] + tss[i]) for i, t in enumerate(trans) if t == "dipblack" and i + 1 < len(starts)]
+        okk, rel = auditoria.auditar(saida, (ctx.W, ctx.H), ctx.fps, janelas, mudo=not musica)
+        saida.with_name(saida.stem + "_auditoria.txt").write_text("\n".join(rel) + "\n", encoding="utf-8")
+        info.update(auditoria="OK" if okk else "FALHA", auditoria_itens=rel)
     return info
