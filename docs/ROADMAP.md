@@ -11,3 +11,8 @@ NÃO testado: fotos reais; foco automático; textos sobre o modo painel em fotos
 
 ## Política de "recriar/expandir ambiente" (decisão do Victor/LOG)
 Expandir cômodo com IA generativa cria área que não existe -> risco de publicidade enganosa. Permitido no motor: fundo desfocado/estendido da própria foto. Proibido: gerar móveis, paredes, vistas, cômodos.
+
+
+## Status 2.5D (30/11/2026)
+- Depth Anything V2 Small (ONNX fp16) validado: carrega, gera profundidade coerente (~2 s/foto em CPU) e a prévia 2.5D renderizou 13,9 s sem aviso de modelo ausente.
+- Ainda NÃO testado com fotos reais de imóvel (só sintéticas). Aprovação estética pendente do Victor.
