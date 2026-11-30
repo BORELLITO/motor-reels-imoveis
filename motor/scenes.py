@@ -68,9 +68,7 @@ class FotoCena:
             self.gancho = E
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
-            lab = G.texto(ctx, [rotulo.upper()], "semi", 32, (244, 241, 235), px(116), px(1424) + dl, maxw=700, sombra=False)
-            self.rotulo = (G.caixa(ctx, px(64), px(1400) + dl, lab.im.width + px(92), px(76), (34, 36, 40, 196), raio=38), lab,
-                           G.caixa(ctx, px(88), px(1430) + dl, px(16), px(16), C.AMBER + (255,), raio=8))
+            self.rotulo = (G.etiqueta(ctx, rotulo, 64, 1412 + dl / ctx.S if ctx.S else 1412),)
 
     def frame(self, t):
         ctx = self.ctx
@@ -85,7 +83,7 @@ class FotoCena:
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
         elif self.depth is not None:               # câmera 2.5D (paralaxe por profundidade)
             base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco,
-                                                     lateral=self.lateral, zoom=0.09, inverso=self.inverso))
+                                                     lateral=self.lateral, zoom=0.07, inverso=self.inverso))
         else:
             base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:

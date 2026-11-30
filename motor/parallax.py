@@ -2,8 +2,8 @@
 import numpy as np
 from .motion import ease, lerp, janela_base
 
-AMP_LATERAL = 0.026     # fração da largura da janela (limite seguro p/ não distorcer)
-AMP_DOLLY = 0.055
+AMP_LATERAL = 0.013     # fração da largura da janela (limite seguro p/ não distorcer)
+AMP_DOLLY = 0.028
 
 
 def quadro25(img_np, depth, t01, size, foco=(0.5, 0.5), lateral=1.0, zoom=0.12, inverso=False):
@@ -21,6 +21,7 @@ def quadro25(img_np, depth, t01, size, foco=(0.5, 0.5), lateral=1.0, zoom=0.12, 
     X, Y = np.meshgrid((np.arange(ow, dtype=np.float32) + .5) / ow * ww + left,
                        (np.arange(oh, dtype=np.float32) + .5) / oh * wh + top)
     D = cv2.remap(depth.astype(np.float32), X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    D = cv2.GaussianBlur(D, (0, 0), ow * 0.025)          # profundidade suave: sem rasgos/duplicação em vidro e espelho
     near = D - 0.45
     cx, cy = left + ww / 2, top + wh / 2
     Xs = X + lerp(-1, 1, e) * lateral * AMP_LATERAL * ww * near

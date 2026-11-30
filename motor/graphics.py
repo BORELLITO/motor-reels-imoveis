@@ -101,19 +101,48 @@ def _crop(full, pad=6):
 
 
 def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=True, maxw=None):
-    """Bloco de texto multilinha. x = âncora (esq/centro/dir conforme align). Retorna Layer."""
-    full = Image.new("RGBA", (ctx.W, ctx.H), (0, 0, 0, 0))
+    """Bloco de texto multilinha em supersampling 2x (serrilhado zero). x = âncora. Retorna Layer."""
+    from dataclasses import replace
+    c2 = replace(ctx, W=ctx.W * 2, H=ctx.H * 2)
+    full = Image.new("RGBA", (c2.W, c2.H), (0, 0, 0, 0))
     d = ImageDraw.Draw(full)
-    cy = y
+    cy = y * 2
     for ln in linhas:
-        f, s = fit(kind, ln, ctx.px(size), ctx.px(maxw) if maxw else ctx.W)
+        f, s = fit(kind, ln, c2.px(size), c2.px(maxw) if maxw else c2.W)
         w = f.getlength(ln)
-        px_ = x - w / 2 if align == "center" else (x - w if align == "right" else x)
+        x2 = x * 2
+        px_ = x2 - w / 2 if align == "center" else (x2 - w if align == "right" else x2)
         if sombra:
-            d.text((px_ + ctx.px(2), cy + ctx.px(3)), ln, font=f, fill=(0, 0, 0, 175))
+            d.text((px_ + c2.px(2), cy + c2.px(3)), ln, font=f, fill=(0, 0, 0, 175))
         d.text((px_, cy), ln, font=f, fill=tuple(fill) + (255,))
         cy += int(s * gap)
-    return _crop(full)
+    return _crop(full.resize((ctx.W, ctx.H), Image.LANCZOS))
+
+
+def etiqueta(ctx, texto, x, y, h=60, tam=26):
+    """Etiqueta do cômodo: pílula carvão, indicador âmbar e texto (Inter Medium, só a 1ª maiúscula),
+    tudo centralizado na vertical pela altura das maiúsculas. Supersampling 2x."""
+    from dataclasses import replace
+    c2 = replace(ctx, W=ctx.W * 2, H=ctx.H * 2)
+    p2 = c2.px
+    f = font("med", p2(tam))
+    trk = p2(0.6)
+    tw = sum(f.getlength(ch) for ch in texto) + trk * (len(texto) - 1)
+    ph, dot = p2(h), p2(12)
+    padl, gap, padr = p2(26), p2(13), p2(30)
+    pw = int(padl + dot + gap + tw + padr)
+    im = Image.new("RGBA", (pw + 8, ph + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((4, 4, 4 + pw, 4 + ph), radius=ph // 2, fill=(34, 36, 40, 196))
+    cy = 4 + ph / 2
+    d.ellipse((4 + padl, cy - dot / 2, 4 + padl + dot, cy + dot / 2), fill=C.AMBER + (255,))
+    bb = f.getbbox("H"); cap = bb[3] - bb[1]
+    base_y = cy + cap / 2 - bb[3] + f.getmetrics()[0]          # baseline que centraliza a altura das maiúsculas
+    cx = 4 + padl + dot + gap
+    for ch in texto:
+        d.text((cx, cy + cap / 2), ch, font=f, fill=(244, 241, 235, 255), anchor="ls"); cx += f.getlength(ch) + trk
+    im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+    return Layer(im, ctx.px(x) - 2, ctx.px(y) - 2)
 
 
 def caixa(ctx, x, y, w, h, fill, raio=12, borda=None):
@@ -153,26 +182,31 @@ def logo(ctx, w):
     return im.resize((ctx.px(w), h), Image.LANCZOS)
 
 
-def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=64, topo=118):
+def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=64, topo=118, _ss=True):
     """Marca d'água pequena no canto superior direito: nome + subtítulo + logo LOG, tudo centralizado no mesmo eixo."""
     from PIL import ImageFilter
+    if _ss:                                               # supersampling 2x → nitidez nos textos pequenos
+        from dataclasses import replace
+        L = marca_dagua(replace(ctx, W=ctx.W * 2, H=ctx.H * 2), nome, sub, margem, topo, _ss=False)
+        w, h = max(1, L.im.width // 2), max(1, L.im.height // 2)
+        return Layer(L.im.resize((w, h), Image.LANCZOS), L.x // 2, L.y // 2)
     px = ctx.px
-    f1, f2 = font("semi", px(30)), font("reg", px(20))
-    lg = logo(ctx, 124)                                   # arquivo oficial, sem recolorir
-    trk = px(2)                                           # espaçamento refinado no subtítulo
+    f1, f2 = font("semi", px(23)), font("reg", px(15))
+    lg = logo(ctx, 84)                                   # arquivo oficial, sem recolorir
+    trk = px(1.5)                                           # espaçamento refinado no subtítulo
     t1 = f1.getlength(nome)
     t2 = sum(f2.getlength(c) for c in sub) + trk * (len(sub) - 1)
     pad = px(34)                                          # folga p/ sombra e tratamento local
     bw = int(max(t1, t2, lg.width) + 2 * pad)
-    bh = int(pad + px(27) * 1.15 + px(5) + px(20) * 1.2 + px(14) + lg.height + pad)
+    bh = int(pad + px(23) * 1.15 + px(5) + px(15) * 1.2 + px(12) + lg.height + pad)
     txt = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(txt)
     y = pad
-    d.text(((bw - t1) / 2, y), nome, font=f1, fill=(245, 242, 236, 255)); y += int(px(30) * 1.15) + px(5)
+    d.text(((bw - t1) / 2, y), nome, font=f1, fill=(245, 242, 236, 255)); y += int(px(23) * 1.15) + px(5)
     x = (bw - t2) / 2
     for c in sub:
         d.text((x, y), c, font=f2, fill=(236, 232, 224, 235)); x += f2.getlength(c) + trk
-    y += int(px(20) * 1.2) + px(14)
+    y += int(px(15) * 1.2) + px(12)
     txt.paste(lg, ((bw - lg.width) // 2, y), lg)
     a = txt.getchannel("A")
     # tratamento local de legibilidade: sombra suave e muito discreta (sem caixa de fundo)

@@ -14,7 +14,7 @@ WHITE = (255, 255, 255)
 FONT_DIRS = ["/usr/share/fonts/opentype/inter/", str(ASSETS / "fonts") + "/",
              "/usr/share/fonts/truetype/dejavu/"]
 FONT_FILES = {"black": "Inter-Black.otf", "xbold": "Inter-ExtraBold.otf",
-              "bold": "Inter-Bold.otf", "semi": "Inter-SemiBold.otf", "reg": "Inter-Regular.otf"}
+              "bold": "Inter-Bold.otf", "semi": "Inter-SemiBold.otf", "med": "Inter-Medium.otf", "reg": "Inter-Regular.otf"}
 FONT_FALLBACK = "DejaVuSans-Bold.ttf"
 
 # Ritmo

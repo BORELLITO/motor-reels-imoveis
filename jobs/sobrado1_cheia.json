@@ -6,25 +6,69 @@
  "dados": {},
  "diferenciais": [],
  "rotulos": {
-  "1": "Fachada", "2": "Entrada", "3": "Área gourmet", "4": "Sala de estar", "5": "Sala de jantar",
-  "6": "Jantar e escada", "7": "Jardim interno", "8": "Cozinha", "9": "Banheiro", "10": "Lavanderia",
-  "11": "Área externa", "12": "Escada", "13": "Piso superior", "14": "Quarto", "15": "Banheiro",
-  "16": "Quarto", "17": "Varanda", "18": "Quarto", "19": "Banheiro", "20": "Banheiro"
+  "1": "Fachada",
+  "2": "Entrada",
+  "3": "Área gourmet",
+  "4": "Sala de estar",
+  "5": "Sala de jantar",
+  "6": "Jantar e escada",
+  "7": "Jardim interno",
+  "8": "Cozinha",
+  "9": "Banheiro",
+  "10": "Lavanderia",
+  "11": "Área externa",
+  "12": "Escada",
+  "13": "Piso superior",
+  "14": "Quarto com sacada privada",
+  "15": "Banheiro",
+  "16": "Quarto com sacada pra varanda",
+  "17": "Varanda",
+  "18": "Suíte Master",
+  "19": "Banheiro suíte master",
+  "20": "Banheiro"
  },
  "duracoes": {
-  "1": 8.0, "2": 4.5, "3": 5.0, "4": 5.0, "5": 4.5, "6": 4.5, "7": 4.0, "8": 5.0, "9": 4.0, "10": 4.0,
-  "11": 4.0, "12": 4.5, "13": 4.0, "14": 4.5, "15": 4.0, "16": 4.5, "17": 4.0, "18": 4.5, "19": 4.0, "20": 4.0
+  "1": 8.0,
+  "2": 4.5,
+  "3": 5.0,
+  "4": 5.0,
+  "5": 4.5,
+  "6": 4.5,
+  "7": 4.0,
+  "8": 5.0,
+  "9": 4.0,
+  "10": 4.0,
+  "11": 4.0,
+  "12": 4.5,
+  "13": 4.0,
+  "14": 4.5,
+  "15": 4.0,
+  "16": 4.5,
+  "17": 6.0,
+  "18": 4.5,
+  "19": 4.0,
+  "20": 4.0
  },
  "foto_s": 4.0,
- "foco": {"1": [0.4, 0.5]},
- "movimentos": {},
+ "foco": {
+  "1": [
+   0.4,
+   0.5
+  ]
+ },
+ "movimentos": {
+  "17": "pan_lr_amplo"
+ },
  "publico": "comprador",
  "transicoes": "editorial",
  "enquadramento": "cobrir",
  "camera": "2.5d",
  "acabamento": "suave",
  "gancho": {
-  "linhas": ["PROCURANDO SOBRADO", "ESPAÇOSO EM AMERICANA?"],
+  "linhas": [
+   "PROCURANDO SOBRADO",
+   "ESPAÇOSO EM AMERICANA?"
+  ],
   "destaque": "VEM CONFERIR ESSE AQUI!",
   "detalhe": "250 m² | Parque Residencial Jaguari",
   "preco": "R$ 1.100.000,00"
@@ -33,5 +77,18 @@
  "cta": "VENDER",
  "arroba": "@victorborelli.imoveis",
  "autorizacao_proprietario": true,
- "identificacao_log_confirmada": true
+ "identificacao_log_confirmada": true,
+ "cameras": {
+  "9": "normal",
+  "15": "normal",
+  "19": "normal",
+  "20": "normal",
+  "17": "normal"
+ },
+ "enquadramentos": {
+  "9": "painel",
+  "15": "painel",
+  "19": "painel",
+  "20": "painel"
+ }
 }

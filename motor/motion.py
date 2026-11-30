@@ -10,6 +10,7 @@ PRESETS = {
     "painel_out": dict(z=(1.08, 1.00), kind="zoom"),
     "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
     "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
+    "pan_lr_amplo": dict(z=(1.00, 1.00), kind="pan", px=(0.0, 1.0)),
     "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
     "tilt_down": dict(z=(1.10, 1.10), kind="tilt", py=(0.15, 0.85)),
 }
@@ -17,8 +18,8 @@ PRESETS = {
 
 def ease(t):
     t = min(1.0, max(0.0, t))
-    suave = 0.5 - 0.5 * math.cos(math.pi * t)
-    return 0.35 * suave + 0.65 * t                 # quase linear: movimento contínuo e fluido entre as fotos
+    suave = t * t * t * (t * (6 * t - 15) + 10)    # smootherstep: sem arranque seco nem parada brusca
+    return 0.6 * suave + 0.4 * t                   # mistura com linear: fluido, sem efeito 'robótico'
 
 
 def lerp(a, b, t):
