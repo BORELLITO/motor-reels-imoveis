@@ -55,9 +55,12 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
 def plano_transicoes(job, n_cenas, ctx):
     """Retorna [(nome, duração_s)] para cada junção. 'editorial' = discreto e variado (corte, dissolução, direcional)."""
     nome = job.get("transicoes", "dinamico")
-    if nome in ("editorial", "premium"):
-        ciclo = C.TRANS_PREMIUM if nome == "premium" else C.TRANS_EDITORIAL
+    if nome in ("editorial", "premium", "cinematografico"):
+        ciclo = {"premium": C.TRANS_PREMIUM, "cinematografico": C.TRANS_CINEMA}.get(nome, C.TRANS_EDITORIAL)
         plano = [ciclo[k % len(ciclo)] for k in range(n_cenas - 1)]
+        for k, v in (job.get("transicoes_fixas") or {}).items():          # junção APÓS a foto k (1-based)
+            if 0 < int(k) <= len(plano):
+                plano[int(k) - 1] = (v[0], float(v[1]))
         if plano:
             plano[-1] = ("fade", 0.9)            # entrada no fechamento: fade com justificativa narrativa
         return plano

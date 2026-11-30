@@ -32,6 +32,8 @@ TRANS_EDITORIAL = [("fade", 0.5), ("corte", 0.0), ("fade", 0.5), ("fade", 0.45),
 
 TRANS_PREMIUM = [("fade", 0.7), ("fade", 0.6), ("push", 0.8), ("fade", 0.7), ("fade", 0.65), ("push", 0.8)]   # dissolvências longas + deslize raro
 
+TRANS_CINEMA = [("dolly", 0.9), ("fade", 0.8), ("luz", 0.9), ("dolly", 0.9), ("deslize", 0.9), ("fade", 0.8)]
+
 TRANSICOES = {
     "dinamico": ["fade", "wipe", "zoomthru", "whip", "iris", "slideup"],
     "suave": ["fade", "zoomthru"],

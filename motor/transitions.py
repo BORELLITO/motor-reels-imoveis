@@ -86,7 +86,39 @@ def corte(a, b, p):
     return b if p >= 0.5 else a
 
 
-TRANSICOES = dict(corte=corte, fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
+def dolly(a, b, p):
+    """Cross-zoom suave: a cena que sai avança e a que entra assenta (sensação de câmera atravessando o ambiente)."""
+    return fade(_zoom(a, 1 + 0.07 * p), _zoom(b, 1.07 - 0.07 * p), p)
+
+
+def luz(a, b, p):
+    """Dissolvência com brilho quente suave no meio (vazamento de luz / bloom cinematográfico)."""
+    o = fade(a, b, p).astype(np.float32)
+    k = 0.20 * np.sin(np.pi * min(max(p, 0), 1)) ** 2
+    quente = np.array([255, 242, 222], np.float32)
+    return np.clip(o + (quente - o) * k, 0, 255).astype(np.uint8)
+
+
+def dipblack(a, b, p):
+    """Mergulho no escuro (navy profundo) — troca de pavimento/ambiente."""
+    n = np.empty_like(a); n[...] = (10, 16, 28)
+    return fade(a, n, p * 2) if p < .5 else fade(n, b, (p - .5) * 2)
+
+
+def deslize(a, b, p):
+    """Deslize lateral com desfoque direcional leve e dissolvência (continuidade de panorâmica)."""
+    out = fade(push(a, b, p), push(a, b, p), 0)
+    k = int(20 * np.sin(np.pi * min(max(p, 0), 1)))
+    if k >= 3:
+        try:
+            import cv2
+            out = cv2.blur(out, (k, 1))
+        except ImportError:
+            pass
+    return out
+
+
+TRANSICOES = dict(dolly=dolly, luz=luz, dipblack=dipblack, deslize=deslize, corte=corte, fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
                   zoomthru=zoomthru, iris=iris, dipwhite=dipwhite)
 
 

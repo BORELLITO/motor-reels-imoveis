@@ -6,21 +6,21 @@ PRESETS = {
     "zoom_in":  dict(z=(1.00, 1.20), kind="zoom"),
     "zoom_out": dict(z=(1.20, 1.00), kind="zoom"),
     "zoom_leve": dict(z=(1.00, 1.07), kind="zoom"),
-    "painel_in":  dict(z=(1.00, 1.08), kind="zoom"),
-    "painel_out": dict(z=(1.08, 1.00), kind="zoom"),
+    "painel_in":  dict(z=(1.00, 1.04), kind="zoom"),
+    "painel_out": dict(z=(1.04, 1.00), kind="zoom"),
     "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
     "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
-    "pan_lr_amplo": dict(z=(1.00, 1.00), kind="pan", px=(0.0, 1.0)),
+    "pan_lr_amplo": dict(z=(1.00, 1.00), kind="pan", px=(0.15, 0.85)),
     # ---- câmera de cinema (apenas recorte com sub-pixel: zero distorção, zero pixel inventado) ----
-    "pan_rl_amplo": dict(z=(1.00, 1.00), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
-    "pan_lr_push":  dict(z=(1.00, 1.09), kind="free", px=(0.0, 1.0), py=(0.5, 0.5)),     # travelling + aproximação
-    "pan_rl_push":  dict(z=(1.00, 1.09), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
-    "push_in":      dict(z=(1.00, 1.13), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),     # avanço pelo ambiente
-    "pull_out":     dict(z=(1.13, 1.00), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),
-    "diag_dir_esq": dict(z=(1.12, 1.12), kind="free", px=(1.0, 0.0), py=(0.0, 0.75)),    # canto sup. direito → esquerdo, descendo
-    "diag_esq_dir": dict(z=(1.12, 1.12), kind="free", px=(0.0, 1.0), py=(0.0, 0.75)),
-    "revela_baixo": dict(z=(1.14, 1.14), kind="free", px=(0.5, 0.5), py=(0.0, 1.0)),     # tilt: do teto ao piso
-    "revela_cima":  dict(z=(1.14, 1.14), kind="free", px=(0.5, 0.5), py=(1.0, 0.0)),
+    "pan_rl_amplo": dict(z=(1.00, 1.00), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
+    "pan_lr_push":  dict(z=(1.00, 1.05), kind="free", px=(0.15, 0.85), py=(0.5, 0.5)),     # travelling + aproximação
+    "pan_rl_push":  dict(z=(1.00, 1.05), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
+    "push_in":      dict(z=(1.00, 1.07), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),     # avanço pelo ambiente
+    "pull_out":     dict(z=(1.07, 1.00), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),
+    "diag_dir_esq": dict(z=(1.08, 1.08), kind="free", px=(0.85, 0.15), py=(0.1, 0.6)),    # canto sup. direito → esquerdo, descendo
+    "diag_esq_dir": dict(z=(1.08, 1.08), kind="free", px=(0.15, 0.85), py=(0.1, 0.6)),
+    "revela_baixo": dict(z=(1.10, 1.10), kind="free", px=(0.5, 0.5), py=(0.15, 0.85)),     # tilt: do teto ao piso
+    "revela_cima":  dict(z=(1.10, 1.10), kind="free", px=(0.5, 0.5), py=(0.85, 0.15)),
     "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
     "tilt_down": dict(z=(1.10, 1.10), kind="tilt", py=(0.15, 0.85)),
 }
@@ -29,7 +29,7 @@ PRESETS = {
 def ease(t):
     t = min(1.0, max(0.0, t))
     suave = t * t * t * (t * (6 * t - 15) + 10)    # smootherstep: sem arranque seco nem parada brusca
-    return 0.6 * suave + 0.4 * t                   # mistura com linear: fluido, sem efeito 'robótico'
+    return 0.75 * suave + 0.25 * t                   # mistura com linear: fluido, sem efeito 'robótico'
 
 
 def lerp(a, b, t):

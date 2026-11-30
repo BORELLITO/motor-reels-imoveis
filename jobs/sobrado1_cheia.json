@@ -60,7 +60,7 @@
   "17": "pan_lr_amplo"
  },
  "publico": "comprador",
- "transicoes": "premium",
+ "transicoes": "cinematografico",
  "enquadramento": "cobrir",
  "camera": "normal",
  "acabamento": "suave",
@@ -79,25 +79,23 @@
  "autorizacao_proprietario": true,
  "identificacao_log_confirmada": true,
  "cameras": {},
- "enquadramentos": {
-  "9": "painel",
-  "15": "painel",
-  "19": "painel",
-  "20": "painel"
- },
+ "enquadramentos": {},
  "movimentos_auto": {
   "seed": 11,
   "fixos": {
    "17": "pan_lr_amplo",
-   "9": "painel_in",
-   "15": "painel_out",
-   "19": "painel_in",
-   "20": "painel_out"
+   "1": "push_in"
   },
   "laterais": {
    "14": "lr",
    "16": "lr",
    "18": "lr"
   }
+ },
+ "transicoes_fixas": {
+  "12": [
+   "dipblack",
+   0.9
+  ]
  }
 }
