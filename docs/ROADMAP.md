@@ -26,3 +26,7 @@ Aprovado pelo Victor: vídeo do sobrado (`jobs/sobrado1_cheia.json`). Publicaç�
 **Lote 2**: capa automática 1080×1920 com conteúdo em y≈240–1680 (grade 3:4 do perfil corta as laterais); pré-checagem de fotos (OCR de números/placas/documentos, desfoque, resolução, duplicadas, contact sheet); medir velocidade do render antes de otimizar.
 **Lote 3**: teste opcional de upscaler (laboratório, sem alterar o vídeo aprovado); sugestão de nome de cômodo por CLIP (apenas sugestão).
 Limite de qualidade atual: fotos de origem ~1086 px de largura; originais maiores melhorariam o resultado.
+
+## Medição de velocidade do render (30/11/2026, máquina de 2 núcleos; `scripts/medir_render.py`)
+Sobrado (21 cenas, 88,5 s, 5310 quadros, 1080×1920): ~9,6 min reais. Por quadro: cena 2.5D ~42 ms (2 `cv2.remap` = ~20 ms + resto da paralaxe ~10 ms) · grade suave 15 ms · encode x264 medium crf 15 22 ms · transições 28–38 ms (fade/deslize/dipblack) e 81–90 ms (dolly/luz, que são ~20% dos quadros).
+Conclusão: o gargalo é a câmera 2.5D (~50% do tempo), não o encode. Ganho possível sem mudar o visual: dividir o vídeo em trechos e renderizar em paralelo (só ajuda em PC com mais núcleos). Trocar interpolação/resolução do remap muda a imagem aprovada → NÃO fazer sem aprovação do Victor. Recomendação: não otimizar agora; 10 min em segundo plano é aceitável.
