@@ -1,0 +1,64 @@
+{
+  "slug": "ca0940",
+  "tipo": "Casa",
+  "bairro": "Jardim Pacaembu",
+  "cidade": "Americana",
+  "condominio": "Condomínio Vila dos Salgueiros",
+  "dados": {
+    "area_m2": 130
+  },
+  "diferenciais": [],
+  "rotulos": {
+    "1": "Fachada",
+    "2": "Sala",
+    "3": "Sala",
+    "4": "Cozinha",
+    "5": "Cozinha",
+    "6": "Sala",
+    "7": "Área gourmet",
+    "8": "Área gourmet",
+    "9": "Banheiro",
+    "10": "Quarto",
+    "11": "Quarto",
+    "12": "Banheiro",
+    "13": "Quarto",
+    "14": "Quarto",
+    "15": "Quarto",
+    "16": "Área de serviço",
+    "17": "Playground do condomínio",
+    "18": "Quiosque do condomínio",
+    "19": "Quadra de areia do condomínio"
+  },
+  "gancho": {
+    "linhas": [
+      "VEM CONHECER ESSE IMÓVEL",
+      "E VER COMO É MORAR EM",
+      "CONDOMÍNIO FECHADO"
+    ],
+    "destaque": "COM TODA SEGURANÇA E CONFORTO!",
+    "detalhe": [
+      "Condomínio Vila dos Salgueiros",
+      "130 m² | Jardim Pacaembu - Americana/SP"
+    ]
+  },
+  "legenda_gancho": "Vem conhecer esse imóvel e ver como é morar em condomínio fechado com toda segurança e conforto! 🏡",
+  "publico": "comprador",
+  "acabamento": "suave",
+  "camera": "2.5d",
+  "cameras": {},
+  "enquadramento": "cobrir",
+  "enquadramentos": {},
+  "foto_s": "auto",
+  "transicoes": "cinematografico",
+  "movimentos_auto": {
+    "seed": 7,
+    "fixos": {},
+    "laterais": {}
+  },
+  "layout": "auto",
+  "cta": "VENDER",
+  "arroba": "@victorborelli.imoveis",
+  "autorizacao_proprietario": true,
+  "identificacao_log_confirmada": true,
+  "card": false
+}

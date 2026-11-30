@@ -57,8 +57,13 @@ def gerar(cena, ctx, saida_png, job=None):
     cidade = (job.get("cidade") or "Americana")
     g = job.get("gancho") or {}
     detalhe = g.get("detalhe") or ""; preco = g.get("preco") or ""
+    if isinstance(detalhe, list):                         # várias linhas: usa a que tem "|" (área | local); o condomínio vira o kicker
+        detalhe = next((x for x in detalhe if "|" in x), detalhe[-1] if detalhe else "")
     area, local = (detalhe.split("|", 1) + [""])[:2] if "|" in detalhe else ("", detalhe)
     area, local = area.strip(), local.strip()
+    if job.get("bairro") and (job.get("dados") or {}).get("area_m2"):       # dados estruturados têm prioridade (evita repetir a cidade)
+        area, local = f"{job['dados']['area_m2']} m²", job["bairro"]
+    kicker = (job.get("condominio") or "").upper()
 
     # --- assinatura (rodapé da zona segura) ---
     y = 1636
@@ -101,6 +106,9 @@ def gerar(cena, ctx, saida_png, job=None):
     h2 = texto(f"EM {cidade.upper()}", "xbold", 66, C.AMBER, None, y - 66 * 1.0, trk=3.0); y -= 66 * 1.0 + 14
     h1 = 176; y -= h1
     texto(tipo, "black", h1, C.WHITE, None, y)
+    if kicker:                                           # condomínio acima do título, em âmbar discreto
+        y -= 28 + 44
+        texto(kicker, "bold", 30, C.AMBER, None, y, trk=2.0)
     base.alpha_composite(ov)
     saida_png = Path(saida_png)
     out = base.convert("RGB").resize((ctx.W, ctx.H), Image.LANCZOS)

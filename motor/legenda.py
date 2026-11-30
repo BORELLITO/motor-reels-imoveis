@@ -14,7 +14,9 @@ def gerar(job):
     local = f"{tipo} em {bairro}, {cidade}" if bairro else f"{tipo} em {cidade}"
     tags = "#americanasp #santabarbaradoeste #novaodessa #imoveis #casaavenda"
     g = job.get("gancho") or {}
-    extra = " · ".join(x for x in (g.get("detalhe"), g.get("preco")) if x)
+    det = g.get("detalhe") or []
+    det = [det] if isinstance(det, str) else det
+    extra = " · ".join(x for x in (*det, g.get("preco")) if x)
     abertura = job.get("legenda_gancho") or f"{local} 🏡"
     chamada = (("Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.")
                if job.get("publico") == "proprietario"

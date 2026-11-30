@@ -24,13 +24,19 @@ def bloco_gancho(ctx, gancho, lay, y_topo=None):
     y += hl * len(linhas) + px(30)
     if gancho.get("destaque"):
         E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, align=al, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
-    if gancho.get("detalhe"):
-        E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, align=al, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
+    dets = gancho.get("detalhe") or []
+    for k, det in enumerate([dets] if isinstance(dets, str) else dets):          # `detalhe` pode ser texto ou lista de linhas
+        E.append((G.texto(ctx, [det], "semi", 36, C.OFFWHITE, x0, y, align=al, maxw=936), "fade", 1.65 + 0.2 * k, 0.8)); y += px(36) * 1.25 + px(26)
     if gancho.get("preco"):
         pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), align=al, maxw=936)
         E.append((pr, "fade", 2.2, 0.9))
         xl, wl = (x0, pr.im.width) if al == "left" else (pr.x + 6, pr.im.width - 12)
         E.append((G.caixa(ctx, xl, int(y) + pr.im.height + px(8), wl, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
+    if lay["hook"] == "baixo":                          # gancho longo: sobe o bloco inteiro p/ nunca encostar na etiqueta (y≈1512)
+        fim = max(l.y + l.im.height for l, *_ in E) if E else 0
+        if fim > px(1470):
+            for l, *_ in E:
+                l.y -= fim - px(1470)
     return E
 
 
