@@ -95,7 +95,7 @@ def bloco(ctx, gancho, lay):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None, descricao=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
         lay = layout or dict(h="left", hook="baixo", label="esq")
@@ -145,6 +145,19 @@ class FotoCena:
             elif lay["label"] == "centro":
                 L.x = (ctx.W - L.im.width) // 2
             self.rotulo = (L,)
+        self.desc = None                        # legenda do ambiente (título + detalhe), acima da etiqueta; mesmo lado/alinhamento do layout
+        if descricao:
+            import textwrap
+            tit, det = (list(descricao) + [""])[:2]
+            al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
+            tl = textwrap.wrap(tit, 30) or [""]; dl_ = textwrap.wrap(det, 40) if det else []
+            h_tit, h_det = int(px(54) * 1.14), int(px(36) * 1.22)
+            y = px(1440) - len(tl) * h_tit - (px(16) + len(dl_) * h_det if dl_ else 0)
+            blocos = [G.texto(ctx, tl, "xbold", 54, C.WHITE, x0, y, align=al, gap=1.14, maxw=936, sombra="suave")]
+            if dl_:
+                blocos.append(G.texto(ctx, dl_, "bold", 35, C.WHITE, x0, y + len(tl) * h_tit + px(16), align=al, gap=1.22, maxw=936, sombra="suave"))
+            self.desc = blocos
+            self.desc_fundo = G.scrim(ctx, int(ctx.H * 0.54), ctx.H, 0.80)
 
     def base_frame(self, t):
         """Só a câmera (sem textos/scrims): usado também para escolher a posição do gancho."""
@@ -182,6 +195,13 @@ class FotoCena:
             for L in self.titulo:
                 if L:
                     L.blit(base, a)
+        if self.desc:
+            out = _a_out(t, self.dur, 0.5)
+            self.desc_fundo.blit(base, min(_a_in(t, 0.5, 0.6), out) * 0.9)
+            for k, L in enumerate(self.desc):
+                p = G.out_cubic(_a_in(t, 0.9 + 0.25 * k, 0.6))
+                if p > 0:
+                    L.blit(base, p * out, int((1 - p) * ctx.px(12)))
         if self.rotulo:
             a = min(_a_in(t, 0.25), _a_out(t, self.dur, 0.35))
             dy = int((1 - _a_in(t, 0.25)) * ctx.px(24))
@@ -206,15 +226,17 @@ def _linhas_card(dados, difs):
 
 class CardCena:
     """Card navy com os dados informados no job (nada além do informado)."""
-    def __init__(self, ctx, dados, difs, dur):
+    def __init__(self, ctx, dados, difs, dur, resumo=None):
         self.ctx, self.dur = ctx, dur
         self.bg = G.fundo_navy(ctx)
         px = ctx.px
-        self.cab = [G.tag(ctx, "A CASA", px(100), px(520), size=30),
-                    G.texto(ctx, ["O que ela", "tem por dentro."], "black", 84, C.WHITE, px(100), px(600), sombra=False, maxw=820)]
+        r = resumo or {}
+        self.cab = [G.tag(ctx, r.get("tag", "A CASA"), px(100), px(520), size=30),
+                    G.texto(ctx, r.get("titulo") or ["O que ela", "tem por dentro."], "black", 84, C.WHITE, px(100), px(600), sombra=False, maxw=820)]
+        self.rodape = G.texto(ctx, [r["rodape"]], "bold", 40, C.AMBER, px(100), px(1530), sombra=False, maxw=880) if r.get("rodape") else None
         self.linhas = []
         y = px(900)
-        itens = _linhas_card(dados, difs)
+        itens = [tuple(i) for i in r["itens"]] if r.get("itens") else _linhas_card(dados, difs)
         vals = [G.texto(ctx, [v], "black", 76 if v != "+" else 70, C.AMBER, px(100), y + px(112) * k, sombra=False)
                 for k, (v, _) in enumerate(itens)]
         lx = px(100) + max([L.im.width for L, (v, _) in zip(vals, itens) if v != "+"] or [px(40)]) + px(36)
@@ -230,6 +252,8 @@ class CardCena:
         for k, (v, l) in enumerate(self.linhas):
             t0 = 0.5 + 0.22 * k; a = _a_in(t, t0, 0.35); dy = int((1 - a) * self.ctx.px(30))
             v.blit(im, a, dy); l.blit(im, a, dy)
+        if self.rodape:
+            a = _a_in(t, 0.5 + 0.22 * len(self.linhas) + 0.2, 0.4); self.rodape.blit(im, a, int((1 - a) * self.ctx.px(20)))
         return im
 
 

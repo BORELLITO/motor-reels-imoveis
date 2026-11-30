@@ -25,6 +25,14 @@ def _textos(job):
         yield f"rotulos[{k}]", str(v)
     for i, v in enumerate(job.get("diferenciais") or []):
         yield f"diferenciais[{i}]", str(v)
+    for k, v in (job.get("descricoes") or {}).items():
+        yield f"descricoes[{k}]", " ".join(map(str, v))
+    rs = job.get("resumo") or {}
+    for k in ("tag", "rodape"):
+        if rs.get(k):
+            yield f"resumo.{k}", str(rs[k])
+    for i, v in enumerate(list(rs.get("titulo") or []) + [" ".join(map(str, it)) for it in rs.get("itens") or []]):
+        yield f"resumo[{i}]", str(v)
 
 
 def checar(job):

@@ -39,6 +39,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
     if auto:
         mov = {**M.sortear([n for n, _ in fotos], int(auto.get("seed", 1)), {str(k): v for k, v in (auto.get("fixos") or {}).items()},
                            {str(k): v for k, v in (auto.get("laterais") or {}).items()}), **mov}
+    desc = {str(k): v for k, v in (job.get("descricoes") or {}).items()}      # legenda por ambiente: [título, detalhe]
     cam = {str(k): v for k, v in (job.get("cameras") or {}).items()}
     cam_pad = job.get("camera", "normal")
     enq = {str(k): v for k, v in (job.get("enquadramentos") or {}).items()}
@@ -68,9 +69,10 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
             dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
             avisos_cam.append(origem)
         lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep,
-                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho, layout=lay))
-    if (job.get("dados") or job.get("diferenciais")) and job.get("card", True):      # "card": false = só usa `dados` na capa/legenda, sem cena de card
-        lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
+                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho, layout=lay,
+                                    descricao=(None if i == 0 else desc.get(str(num)))))
+    if job.get("resumo") or ((job.get("dados") or job.get("diferenciais")) and job.get("card", True)):      # "card": false = só usa `dados` na capa/legenda, sem cena de card
+        lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S + (1.6 if job.get("resumo") else 0.0), job.get("resumo")))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE), publico=job.get("publico", "comprador")))
     return lista
 

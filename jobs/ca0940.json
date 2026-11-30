@@ -166,5 +166,97 @@
       "fade",
       0.8
     ]
+  },
+  "descricoes": {
+    "2": [
+      "Quem cozinha continua na conversa",
+      "Sala e cozinha integradas. Ninguém fica isolado."
+    ],
+    "3": [
+      "A manhã começa clara",
+      "A janela traz a luz do dia para dentro da sala."
+    ],
+    "4": [
+      "Cada coisa no seu lugar",
+      "Armários planejados. Cozinha organizada desde o primeiro dia."
+    ],
+    "5": [
+      "O café, a conversa, o lanche rápido",
+      "Tudo acontece nessa bancada."
+    ],
+    "6": [
+      "A casa não termina na sala",
+      "A porta de vidro leva direto para a área externa."
+    ],
+    "7": [
+      "Domingo tem endereço",
+      "Churrasqueira pronta e um espaço só da família."
+    ],
+    "8": [
+      "Chama o pessoal",
+      "Espaço para reunir os amigos com calma."
+    ],
+    "9": [
+      "O banheiro que a visita vai notar",
+      "Revestimento marmorizado e box de vidro."
+    ],
+    "10": [
+      "Fim de dia, porta fechada",
+      "Armário planejado e luz natural na suíte."
+    ],
+    "11": [
+      "Descansar sem pressa",
+      "O banheiro é seu. Ninguém espera a vez."
+    ],
+    "12": [
+      "Banheiro só seu",
+      "Granito, madeira e vidro no box."
+    ],
+    "13": [
+      "Para quem mora com você",
+      "Armário planejado e janela."
+    ],
+    "15": [
+      "Escritório de casa?",
+      "Quarto pequeno que também serve de home office."
+    ],
+    "16": [
+      "O dia a dia resolvido",
+      "Área separada, com tanque."
+    ],
+    "17": [
+      "Criança solta, você tranquilo",
+      "Playground dentro do condomínio fechado."
+    ],
+    "18": [
+      "Um segundo ponto de encontro",
+      "Quiosque com churrasqueira para os eventos maiores."
+    ],
+    "19": [
+      "Fim de semana de vôlei",
+      "Quadra de areia dentro do condomínio."
+    ]
+  },
+  "resumo": {
+    "tag": "A CASA",
+    "titulo": [
+      "Tudo isso",
+      "em 130 m²."
+    ],
+    "itens": [
+      [
+        "3",
+        "quartos"
+      ],
+      [
+        "1",
+        "suíte"
+      ],
+      [
+        "2",
+        "vagas cobertas"
+      ]
+    ],
+    "rodape": "Condomínio fechado · R$ 630.000,00"
   }
 }
