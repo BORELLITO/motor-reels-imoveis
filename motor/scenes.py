@@ -28,17 +28,13 @@ class FotoCena:
         self.marca = G.marca_dagua(ctx)
         self.topo = G.scrim(ctx, 0, int(ctx.H * 0.17), 0.5, topo=True)   # véu discreto sob a marca (sem caixa)
         d = 0
-        dl = px(100) if modo != "painel" else 0   # etiqueta no canto inferior esquerdo (y≈1500); no painel, ver abaixo
+        dl = px(100)                               # TRAVA: etiqueta sempre no mesmo ponto (canto inferior esquerdo, y≈1512), em qualquer enquadramento
         self.fundo = G.scrim(ctx, int(ctx.H * 0.36), ctx.H, 0.78) if (titulo or gancho) else None
         if modo == "painel":                    # texto fora da foto: título acima do painel, rótulo abaixo
             topo_b = (ctx.H - self.bh) // 2
             if titulo and topo_b >= px(420):
                 d = topo_b - px(40) - px(1310)
             base_b = topo_b + self.bh
-            if rotulo and topo_b >= px(200):          # rótulo na faixa de cima, colado na foto (rodapé fica livre p/ legenda do Instagram)
-                dl = topo_b - px(84) - px(18) - px(1400)
-            elif rotulo and base_b + px(30) + px(84) <= px(1460):
-                dl = base_b + px(30) - px(1400)
             self.fundo = G.scrim(ctx, int(ctx.H * 0.44), ctx.H, 0.5) if ((titulo and d == 0) or gancho) else None
         self.titulo = None
         if titulo:
@@ -68,7 +64,7 @@ class FotoCena:
             self.gancho = E
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
-            self.rotulo = (G.etiqueta(ctx, rotulo, 64, 1412 + dl / ctx.S if ctx.S else 1412),)
+            self.rotulo = (G.etiqueta(ctx, rotulo, 64, 1412 + 100),)
 
     def frame(self, t):
         ctx = self.ctx

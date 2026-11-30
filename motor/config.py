@@ -48,7 +48,7 @@ class Ctx:
     """Contexto de render (full ou prévia). S = escala sobre o desenho 1080x1920."""
     W: int = 1080
     H: int = 1920
-    fps: int = 30
+    fps: int = 60
     crf: int = 15
     preset: str = "medium"
     max_side: int = 4000
@@ -67,4 +67,4 @@ def ctx_full():
 
 
 def ctx_previa():
-    return Ctx(W=720, H=1280, fps=30, crf=23, preset="veryfast", max_side=2000)
+    return Ctx(W=720, H=1280, fps=60, crf=23, preset="veryfast", max_side=2000)

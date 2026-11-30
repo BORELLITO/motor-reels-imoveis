@@ -11,6 +11,16 @@ PRESETS = {
     "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
     "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
     "pan_lr_amplo": dict(z=(1.00, 1.00), kind="pan", px=(0.0, 1.0)),
+    # ---- câmera de cinema (apenas recorte com sub-pixel: zero distorção, zero pixel inventado) ----
+    "pan_rl_amplo": dict(z=(1.00, 1.00), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
+    "pan_lr_push":  dict(z=(1.00, 1.09), kind="free", px=(0.0, 1.0), py=(0.5, 0.5)),     # travelling + aproximação
+    "pan_rl_push":  dict(z=(1.00, 1.09), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
+    "push_in":      dict(z=(1.00, 1.13), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),     # avanço pelo ambiente
+    "pull_out":     dict(z=(1.13, 1.00), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),
+    "diag_dir_esq": dict(z=(1.12, 1.12), kind="free", px=(1.0, 0.0), py=(0.0, 0.75)),    # canto sup. direito → esquerdo, descendo
+    "diag_esq_dir": dict(z=(1.12, 1.12), kind="free", px=(0.0, 1.0), py=(0.0, 0.75)),
+    "revela_baixo": dict(z=(1.14, 1.14), kind="free", px=(0.5, 0.5), py=(0.0, 1.0)),     # tilt: do teto ao piso
+    "revela_cima":  dict(z=(1.14, 1.14), kind="free", px=(0.5, 0.5), py=(1.0, 0.0)),
     "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
     "tilt_down": dict(z=(1.10, 1.10), kind="tilt", py=(0.15, 0.85)),
 }
@@ -54,6 +64,9 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
     top = cy - wh / 2
     if p["kind"] == "pan":
         left = lerp(p["px"][0], p["px"][1], e) * (W - ww)
+    elif p["kind"] == "free":
+        left = lerp(p["px"][0], p["px"][1], e) * (W - ww) if p["px"][0] != p["px"][1] else cx - ww / 2
+        top = lerp(p["py"][0], p["py"][1], e) * (H - wh) if p["py"][0] != p["py"][1] else cy - wh / 2
     elif p["kind"] == "tilt":
         top = lerp(p["py"][0], p["py"][1], e) * (H - wh)
     left = min(max(left, 0), W - ww)

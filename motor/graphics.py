@@ -119,7 +119,7 @@ def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=Tr
     return _crop(full.resize((ctx.W, ctx.H), Image.LANCZOS))
 
 
-def etiqueta(ctx, texto, x, y, h=60, tam=26):
+def etiqueta(ctx, texto, x, y, h=66, tam=28.6):
     """Etiqueta do cômodo: pílula carvão, indicador âmbar e texto (Inter Medium, só a 1ª maiúscula),
     tudo centralizado na vertical pela altura das maiúsculas. Supersampling 2x."""
     from dataclasses import replace
@@ -128,8 +128,8 @@ def etiqueta(ctx, texto, x, y, h=60, tam=26):
     f = font("med", p2(tam))
     trk = p2(0.6)
     tw = sum(f.getlength(ch) for ch in texto) + trk * (len(texto) - 1)
-    ph, dot = p2(h), p2(12)
-    padl, gap, padr = p2(26), p2(13), p2(30)
+    ph, dot = p2(h), p2(13)
+    padl, gap, padr = p2(29), p2(14), p2(33)
     pw = int(padl + dot + gap + tw + padr)
     im = Image.new("RGBA", (pw + 8, ph + 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
