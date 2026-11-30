@@ -84,7 +84,7 @@
   "seed": 11,
   "fixos": {
    "17": "pan_lr_amplo",
-   "1": "push_in"
+   "1": "pan_lr_push"
   },
   "laterais": {
    "14": "lr",

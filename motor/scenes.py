@@ -16,6 +16,8 @@ class FotoCena:
     def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
+        if modo != "painel" and preset in M.PRESETS and M.PRESETS[preset].get("kind") in ("pan", "free"):
+            self.preset = preset = M.normalizar(preset, img.width, img.height, foco, ctx.W / ctx.H, ctx.W, dur, alvo=(36.0 if gancho else 52.0))
         self.depth = depth
         # ressample estável: foto ampliada 2x (Lanczos) uma única vez → câmera sub-pixel sem cintilação nos pisos/azulejos
         self.img_hi = img.resize((img.width * 2, img.height * 2), Image.LANCZOS) if img.width < 2200 else img
@@ -86,7 +88,7 @@ class FotoCena:
         if self.fundo:
             self.fundo.blit(base, min(_a_in(t, 0.0, 0.6), _a_out(t, self.dur, 0.6)) if self.gancho else 1.0)
         self.topo.blit(base, 1.0)
-        self.marca.blit(base, 0.96)
+        self.marca.blit(base, 0.75)
         if self.gancho:
             out = _a_out(t, self.dur, 0.6)
             for L, kind, t0, d in self.gancho:

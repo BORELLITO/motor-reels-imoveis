@@ -106,7 +106,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{ctx.W}x{ctx.H}", "-r", str(ctx.fps), "-i", "-", "-c:v", "libx264",
                             "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                            "-preset", ctx.preset, "-crf", str(ctx.crf), "-profile:v", "high",
+                            "-preset", ctx.preset, "-crf", str(ctx.crf), "-profile:v", "high", "-x264-params", "aq-mode=3:deblock=-1,-1",
                             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(mudo)],
                            stdin=subprocess.PIPE)
     t0 = time.time(); nf = int(round(total * ctx.fps))

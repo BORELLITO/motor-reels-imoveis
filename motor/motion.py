@@ -15,8 +15,8 @@ PRESETS = {
     "pan_rl_amplo": dict(z=(1.00, 1.00), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
     "pan_lr_push":  dict(z=(1.00, 1.05), kind="free", px=(0.15, 0.85), py=(0.5, 0.5)),     # travelling + aproximação
     "pan_rl_push":  dict(z=(1.00, 1.05), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
-    "push_in":      dict(z=(1.00, 1.07), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),     # avanço pelo ambiente
-    "pull_out":     dict(z=(1.07, 1.00), kind="free", px=(0.5, 0.5), py=(0.5, 0.5)),
+    "push_in":      dict(z=(1.00, 1.07), kind="free", px=(0.35, 0.65), py=(0.5, 0.5)),     # avanço pelo ambiente
+    "pull_out":     dict(z=(1.07, 1.00), kind="free", px=(0.65, 0.35), py=(0.5, 0.5)),
     "diag_dir_esq": dict(z=(1.08, 1.08), kind="free", px=(0.85, 0.15), py=(0.1, 0.6)),    # canto sup. direito → esquerdo, descendo
     "diag_esq_dir": dict(z=(1.08, 1.08), kind="free", px=(0.15, 0.85), py=(0.1, 0.6)),
     "revela_baixo": dict(z=(1.10, 1.10), kind="free", px=(0.5, 0.5), py=(0.15, 0.85)),     # tilt: do teto ao piso
@@ -104,3 +104,33 @@ def sortear(nums, seed, fixos=None, laterais=None):
             out[k] = rnd.choice(cand)
         ult = out[k]; dirs.append(_DIR.get(ult, 0))
     return out
+
+
+def velocidade(preset, W, H, foco, aspect, out_w, dur):
+    """Velocidade aparente média (px de saída por segundo) de 5 pontos da imagem entre t=0 e t=1."""
+    l0, t0, w0, h0, _ = janela(preset, 0.0, W, H, foco, aspect)
+    l1, t1, w1, h1, _ = janela(preset, 1.0, W, H, foco, aspect)
+    k0, k1 = out_w / w0, out_w / w1
+    pts = [(l0, t0), (l0 + w0, t0), (l0, t0 + h0), (l0 + w0, t0 + h0), (l0 + w0 / 2, t0 + h0 / 2)]
+    d = [np_hypot((x - l0) * k0 - (x - l1) * k1, (y - t0) * k0 - (y - t1) * k1) for x, y in pts]
+    return sum(d) / len(d) / dur
+
+
+def np_hypot(a, b):
+    return math.hypot(a, b)
+
+
+def normalizar(preset, W, H, foco, aspect, out_w, dur, alvo=52.0, kmin=0.55, kmax=1.6):
+    """Cria uma variante do preset com amplitude escalada para que TODAS as cenas tenham a mesma velocidade aparente
+    (fluidez uniforme). Retorna o nome do preset registrado."""
+    v = velocidade(preset, W, H, foco, aspect, out_w, dur)
+    k = min(max(alvo / max(v, 1e-6), kmin), kmax)
+    p = PRESETS[preset]
+    q = dict(p)
+    q["z"] = tuple(1.0 + min((z - 1.0) * k, 0.16) for z in p["z"])
+    for c in ("px", "py"):
+        if c in p:
+            q[c] = tuple(min(max(0.5 + (x - 0.5) * k, 0.0), 1.0) for x in p[c])
+    nome = f"{preset}@{k:.2f}"
+    PRESETS[nome] = q
+    return nome

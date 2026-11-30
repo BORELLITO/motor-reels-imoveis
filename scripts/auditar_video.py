@@ -36,9 +36,10 @@ def main(p, esperado=(1080, 1920), fps=60):
     ok((m < 8).sum() == 0, f"quadros pretos: {(m < 8).sum()}")
     # congelados: >12 quadros seguidos com diferença ~0 (fora do fechamento estático)
     z = (d < 0.02); run = mx = 0
-    for q in z:
+    corte = int(len(z) - 4 * fps)                  # últimos 4 s = fechamento (CTA parado para leitura)
+    for q in z[:corte]:
         run = run + 1 if q else 0; mx = max(mx, run)
-    ok(mx <= 90, f"maior trecho congelado: {mx} quadros ({mx/fps:.2f}s; fechamento estático é esperado)")
+    ok(mx <= 45, f"maior trecho congelado: {mx} quadros ({mx/fps:.2f}s; últimos 4 s = CTA parado, isento)")
     med = np.median(d); sp = np.where(d > max(med * 6, 6.0))[0]
     ok(len(sp) == 0, f"saltos bruscos de imagem: {len(sp)}" + (f" em {[round(i/fps,2) for i in sp[:8]]}" if len(sp) else ""))
     ok(d.std() / max(d.mean(), 1e-6) < 2.5, f"regularidade do movimento (dif. média {d.mean():.3f}, mediana {med:.3f})")
