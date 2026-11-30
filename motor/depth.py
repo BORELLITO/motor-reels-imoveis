@@ -13,9 +13,15 @@ def _norm(d):
     return np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1)
 
 
+_SESS = None
+
+
 def _onnx(img):
+    global _SESS
     import onnxruntime as ort, cv2
-    sess = ort.InferenceSession(str(MODELO), providers=["CPUExecutionProvider"])
+    if _SESS is None:
+        _SESS = ort.InferenceSession(str(MODELO), providers=["CPUExecutionProvider"])
+    sess = _SESS
     inp = sess.get_inputs()[0]
     a = np.asarray(img.convert("RGB"), np.float32) / 255
     h, w = a.shape[:2]; s = 518 / max(h, w)

@@ -13,6 +13,14 @@ def _textos(job):
     for k in ("tipo", "bairro", "cidade", "titulo", "cta", "arroba"):
         if job.get(k):
             yield k, str(job[k])
+    if job.get("legenda_gancho"):
+        yield "legenda_gancho", str(job["legenda_gancho"])
+    g = job.get("gancho") or {}
+    for k in ("destaque", "detalhe", "preco"):
+        if g.get(k):
+            yield f"gancho.{k}", str(g[k])
+    for i, v in enumerate(g.get("linhas") or []):
+        yield f"gancho.linhas[{i}]", str(v)
     for k, v in (job.get("rotulos") or {}).items():
         yield f"rotulos[{k}]", str(v)
     for i, v in enumerate(job.get("diferenciais") or []):

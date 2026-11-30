@@ -82,7 +82,11 @@ def dipwhite(a, b, p):
     return fade(a, w, p * 2) if p < .5 else fade(w, b, (p - .5) * 2)
 
 
-TRANSICOES = dict(fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
+def corte(a, b, p):
+    return b if p >= 0.5 else a
+
+
+TRANSICOES = dict(corte=corte, fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
                   zoomthru=zoomthru, iris=iris, dipwhite=dipwhite)
 
 

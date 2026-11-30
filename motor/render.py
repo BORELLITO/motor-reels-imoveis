@@ -1,5 +1,6 @@
 """CAMADA 9 — Orquestração: job + fotos -> linha do tempo -> frames -> mp4 com áudio."""
 import subprocess, tempfile, time
+from dataclasses import replace
 from pathlib import Path
 import numpy as np
 from . import config as C, ingest, depth as profundidade, motion as M, transitions as T, audio, compliance, scenes
@@ -13,6 +14,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
         dur_foto = float(job["foto_s"])
     else:
         dur_foto = C.FOTO_S if n * C.FOTO_S <= C.TETO_FOTOS_S else max(C.FOTO_MIN_S, C.TETO_FOTOS_S / n)
+    duracoes = {str(k): v for k, v in (job.get("duracoes") or {}).items()}
     rot = {str(k): v for k, v in (job.get("rotulos") or {}).items()}
     foco = {str(k): v for k, v in (job.get("foco") or {}).items()}
     mov = {str(k): v for k, v in (job.get("movimentos") or {}).items()}
@@ -26,8 +28,11 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
     for i, (num, path) in enumerate(fotos):
         img = ingest.carregar(path, ctx.max_side)
         preset = M.escolher(i, *img.size, mov.get(str(num)))
-        t = ((titulo or tipo), bairro and (f"em {bairro}" if not titulo else bairro), cidade) if i == 0 else None
-        d = dur_foto + (0.6 if i == 0 else 0)
+        gancho = job.get("gancho") if i == 0 else None
+        t = ((titulo or tipo), bairro and (f"em {bairro}" if not titulo else bairro), cidade) if (i == 0 and not gancho) else None
+        d = float(duracoes.get(str(num), dur_foto))                       # duração por ambiente (job "duracoes")
+        if i == 0:                                                         # abertura: tempo p/ ler o gancho com calma
+            d = max(d, C.ABERTURA_MIN_S) if gancho else d + 0.6
         modo = enq.get(str(num), enq_pad)
         if modo == "auto":
             modo = "painel" if img.width / img.height >= 1.2 else "cobrir"
@@ -36,22 +41,38 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
             dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
             avisos_cam.append(origem)
         lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep,
-                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0))
+                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho))
     if job.get("dados") or job.get("diferenciais"):
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE), publico=job.get("publico", "comprador")))
     return lista
 
 
-def linha_do_tempo(cenas):
+def plano_transicoes(job, n_cenas, ctx):
+    """Retorna [(nome, duração_s)] para cada junção. 'editorial' = discreto e variado (corte, dissolução, direcional)."""
+    nome = job.get("transicoes", "dinamico")
+    if nome == "editorial":
+        ciclo = C.TRANS_EDITORIAL
+        plano = [ciclo[k % len(ciclo)] for k in range(n_cenas - 1)]
+        if plano:
+            plano[-1] = ("fade", 0.9)            # entrada no fechamento: fade com justificativa narrativa
+        return plano
+    modo = C.TRANSICOES.get(nome, C.TRANSICOES["dinamico"])
+    plano = [(modo[k % len(modo)], ctx.trans_s) for k in range(n_cenas - 1)]
+    if plano:
+        plano[-1] = ("fade" if nome == "cinema" else "wipe", ctx.trans_s)
+    return plano
+
+
+def linha_do_tempo(cenas, tss):
     starts, t = [], 0.0
-    for c in cenas:
-        starts.append(t); t += c.dur - C.TRANSICAO_S
+    for k, c in enumerate(cenas):
+        starts.append(t); t += c.dur - (tss[k] if k < len(tss) else 0.0)
     return starts, starts[-1] + cenas[-1].dur
 
 
 def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
-    C.TRANSICAO_S = float(job.get("transicao_s", 0.5))   # transição mais longa = mais cinematográfica
+    ctx = replace(ctx, trans_s=float(job.get("transicao_s", C.TRANSICAO_S)))   # sem estado global
     status, bloqueios, avisos = compliance.checar(job)
     fotos, av2 = ingest.listar(pasta_fotos)
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
@@ -61,13 +82,11 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     cenas = montar_cenas(job, fotos, ctx, origens)
     if "heuristica" in origens:
         avisos.append("Câmera 2.5D SEM modelo de profundidade (heurística, qualidade menor). Coloque models/depth_anything_v2_small.onnx para o modo real.")
-    starts, total = linha_do_tempo(cenas)
+    plano = plano_transicoes(job, len(cenas), ctx)
+    trans, tss = [p[0] for p in plano], [p[1] for p in plano]
+    starts, total = linha_do_tempo(cenas, tss)
     if total > 90:
-        avisos.append(f"Vídeo com {total:.0f}s: acima de 90s não cabe como Reel. Reduza foto_s ou o número de fotos.")
-    modo = C.TRANSICOES.get(job.get("transicoes", "dinamico"), C.TRANSICOES["dinamico"])
-    trans = [modo[k % len(modo)] for k in range(len(cenas) - 1)]
-    if len(cenas) > 1:
-        trans[-1] = "fade" if job.get("transicoes") == "cinema" else "wipe"   # entrada limpa no fechamento
+        avisos.append(f"Vídeo com {total:.0f}s: acima de 90s a retenção costuma cair. Reduza duracoes ou o número de fotos.")
     info = dict(status=status, avisos=avisos, fotos=len(fotos), cenas=len(cenas),
                 duracao_s=round(total, 1), transicoes=trans)
     if dry:
@@ -75,7 +94,8 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     saida = Path(saida); saida.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
     mudo, wav = tmp / "mudo.mp4", tmp / "audio.m4a"
-    grade = (lambda a: a) if job.get("acabamento", "fiel") == "fiel" else Grade(ctx)   # "fiel" = sem contraste/vinheta/grão (cores originais)
+    ac = job.get("acabamento", "fiel")           # fiel = pixels originais | suave = S-curve mínima, sem vinheta/grão | filme = look antigo
+    grade = (lambda a: a) if ac == "fiel" else (Grade(ctx, grao=0.0, vinheta=0.0, contraste=0.03) if ac == "suave" else Grade(ctx))
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{ctx.W}x{ctx.H}", "-r", str(ctx.fps), "-i", "-", "-c:v", "libx264",
                             "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
@@ -90,7 +110,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
         if len(ativos) > 1:
             j = ativos[1]
             b = np.asarray(cenas[j].frame(t - starts[j]))
-            a = T.aplicar(trans[ativos[0]], a, b, (t - starts[j]) / C.TRANSICAO_S)
+            a = T.aplicar(trans[ativos[0]], a, b, (t - starts[j]) / max(tss[ativos[0]], 1e-3))
         enc.stdin.write(grade(a).tobytes())
     enc.stdin.close(); enc.wait()
     if musica:                                   # padrão: SEM música (Victor coloca no Instagram)

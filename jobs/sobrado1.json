@@ -1,7 +1,7 @@
 {
  "slug": "sobrado1",
  "tipo": "Sobrado",
- "bairro": "",
+ "bairro": "Parque Residencial Jaguari",
  "cidade": "Americana",
  "dados": {},
  "diferenciais": [],
@@ -39,5 +39,15 @@
  "cta": "VENDER",
  "arroba": "@victorborelli.imoveis",
  "autorizacao_proprietario": true,
- "identificacao_log_confirmada": true
+ "identificacao_log_confirmada": true,
+ "gancho": {
+  "linhas": [
+   "PROCURANDO SOBRADO",
+   "ESPAÇOSO EM AMERICANA?"
+  ],
+  "destaque": "VEM CONFERIR ESSE AQUI!",
+  "detalhe": "250m² | Parque Residencial Jaguari",
+  "preco": "R$1.100.000,00"
+ },
+ "legenda_gancho": "Procurando sobrado espaçoso em Americana? Vem conferir esse aqui! 🏡"
 }

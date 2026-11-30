@@ -13,9 +13,12 @@ def gerar(job):
     linha = " · ".join(partes)
     local = f"{tipo} em {bairro}, {cidade}" if bairro else f"{tipo} em {cidade}"
     tags = "#americanasp #santabarbaradoeste #novaodessa #imoveis #casaavenda"
-    corpo = [f"{local} 🏡"] + ([linha] if linha else []) + [
-        "", ("Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.") if job.get("publico") == "proprietario"
-        else "Gostou da casa? Me chama no direct que eu te direciono para um consultor da LOG.",
-        "", "Captação: Victor Borelli · LOG Consultoria Imobiliária",
-        "", tags]
+    g = job.get("gancho") or {}
+    extra = " · ".join(x for x in (g.get("detalhe"), g.get("preco")) if x)
+    abertura = job.get("legenda_gancho") or f"{local} 🏡"
+    chamada = (("Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.")
+               if job.get("publico") == "proprietario"
+               else "Gostou da casa? Me chama no direct que eu te direciono para um consultor da LOG.")
+    corpo = [abertura] + ([extra] if extra else ([linha] if linha else [])) + [
+        "", chamada, "", "Captação: Victor Borelli · LOG Consultoria Imobiliária", "", tags]
     return "\n".join(corpo)

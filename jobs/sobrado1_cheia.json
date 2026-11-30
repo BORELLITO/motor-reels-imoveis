@@ -1,46 +1,35 @@
 {
  "slug": "sobrado1_cheia",
  "tipo": "Sobrado",
- "bairro": "",
+ "bairro": "Parque Residencial Jaguari",
  "cidade": "Americana",
  "dados": {},
  "diferenciais": [],
  "rotulos": {
-  "1": "Fachada",
-  "2": "Entrada",
-  "3": "Área gourmet",
-  "4": "Sala de estar",
-  "5": "Sala de jantar",
-  "6": "Jantar e escada",
-  "7": "Jardim interno",
-  "8": "Cozinha",
-  "9": "Banheiro",
-  "10": "Lavanderia",
-  "11": "Área externa",
-  "12": "Escada",
-  "13": "Piso superior",
-  "14": "Quarto",
-  "15": "Banheiro",
-  "16": "Quarto",
-  "17": "Varanda",
-  "18": "Quarto",
-  "19": "Banheiro",
-  "20": "Banheiro"
+  "1": "Fachada", "2": "Entrada", "3": "Área gourmet", "4": "Sala de estar", "5": "Sala de jantar",
+  "6": "Jantar e escada", "7": "Jardim interno", "8": "Cozinha", "9": "Banheiro", "10": "Lavanderia",
+  "11": "Área externa", "12": "Escada", "13": "Piso superior", "14": "Quarto", "15": "Banheiro",
+  "16": "Quarto", "17": "Varanda", "18": "Quarto", "19": "Banheiro", "20": "Banheiro"
  },
- "foco": {
-  "1": [
-   0.4,
-   0.5
-  ]
+ "duracoes": {
+  "1": 8.0, "2": 4.5, "3": 5.0, "4": 5.0, "5": 4.5, "6": 4.5, "7": 4.0, "8": 5.0, "9": 4.0, "10": 4.0,
+  "11": 4.0, "12": 4.5, "13": 4.0, "14": 4.5, "15": 4.0, "16": 4.5, "17": 4.0, "18": 4.5, "19": 4.0, "20": 4.0
  },
+ "foto_s": 4.0,
+ "foco": {"1": [0.4, 0.5]},
  "movimentos": {},
  "publico": "comprador",
- "transicoes": "dinamico",
- "transicao_s": 0.7,
- "foto_s": 3.0,
+ "transicoes": "editorial",
  "enquadramento": "cobrir",
  "camera": "2.5d",
- "acabamento": "fiel",
+ "acabamento": "suave",
+ "gancho": {
+  "linhas": ["PROCURANDO SOBRADO", "ESPAÇOSO EM AMERICANA?"],
+  "destaque": "VEM CONFERIR ESSE AQUI!",
+  "detalhe": "250 m² | Parque Residencial Jaguari",
+  "preco": "R$ 1.100.000,00"
+ },
+ "legenda_gancho": "Procurando sobrado espaçoso em Americana? Vem conferir esse aqui! 🏡",
  "cta": "VENDER",
  "arroba": "@victorborelli.imoveis",
  "autorizacao_proprietario": true,

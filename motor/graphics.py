@@ -31,10 +31,55 @@ def fit(kind, text, size, maxw):
     return font(kind, size), size
 
 
+def out_cubic(p):
+    p = min(1.0, max(0.0, p)); return 1 - (1 - p) ** 3
+
+
+def out_back(p, s=1.4):
+    p = min(1.0, max(0.0, p)); q = p - 1
+    return 1 + (s + 1) * q ** 3 + s * q ** 2
+
+
 class Layer:
     def __init__(self, im, x, y):
         self.im, self.x, self.y = im, x, y
         self._a = im.getchannel("A")
+        self._an = np.asarray(self._a, np.float32) / 255
+
+    def _colar(self, base, im, x, y, alfa):
+        base.paste(im, (x, y), Image.fromarray((np.clip(alfa, 0, 1) * 255).astype(np.uint8), "L"))
+
+    def reveal(self, base, p, eixo="x", soft=0.22, alpha=1.0, dy=0):
+        """Revela o elemento com uma máscara que avança (borda suave): 'wipe' de texto estilo cinema."""
+        if p <= 0 or alpha <= 0.003:
+            return
+        h, w = self._an.shape
+        n = w if eixo == "x" else h
+        pos = (np.arange(n, dtype=np.float32) + 0.5) / n
+        m = np.clip((p * (1 + soft) - pos) / soft, 0, 1)
+        m = m[None, :] if eixo == "x" else m[:, None]
+        self._colar(base, self.im, self.x, self.y + dy, self._an * m * alpha)
+
+    def escala(self, base, s, alpha=1.0):
+        """Desenha o elemento escalado em torno do próprio centro (pop / pulso)."""
+        if alpha <= 0.003:
+            return
+        w, h = self.im.size
+        nw, nh = max(1, int(w * s)), max(1, int(h * s))
+        im = self.im.resize((nw, nh), Image.LANCZOS)
+        a = np.asarray(im.getchannel("A"), np.float32) / 255 * alpha
+        self._colar(base, im, self.x + (w - nw) // 2, self.y + (h - nh) // 2, a)
+
+    def brilho(self, base, p, largura=0.35, forca=0.55, alpha=1.0, dy=0):
+        """Faixa de luz diagonal passando sobre o elemento (p: 0→1)."""
+        if p <= 0 or p >= 1 or alpha <= 0.003:
+            return
+        h, w = self._an.shape
+        xs = (np.arange(w, dtype=np.float32) / w)[None, :]
+        ys = (np.arange(h, dtype=np.float32) / h)[:, None] * 0.18
+        c = -largura + p * (1 + 2 * largura)
+        band = np.exp(-(((xs - ys) - c) / (largura / 2.6)) ** 2)
+        self._colar(base, Image.new("RGB", self.im.size, (255, 255, 255)), self.x, self.y + dy, self._an * band * forca * alpha)
 
     def blit(self, base, alpha=1.0, dy=0):
         if alpha <= 0.003:
@@ -65,7 +110,7 @@ def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=Tr
         w = f.getlength(ln)
         px_ = x - w / 2 if align == "center" else (x - w if align == "right" else x)
         if sombra:
-            d.text((px_ + ctx.px(2), cy + ctx.px(3)), ln, font=f, fill=(0, 0, 0, 120))
+            d.text((px_ + ctx.px(2), cy + ctx.px(3)), ln, font=f, fill=(0, 0, 0, 175))
         d.text((px_, cy), ln, font=f, fill=tuple(fill) + (255,))
         cy += int(s * gap)
     return _crop(full)
@@ -106,6 +151,37 @@ def logo(ctx, w):
     im = Image.open(C.LOGO).convert("RGBA")
     h = int(im.height * ctx.px(w) / im.width)
     return im.resize((ctx.px(w), h), Image.LANCZOS)
+
+
+def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=64, topo=118):
+    """Marca d'água pequena no canto superior direito: nome + subtítulo + logo LOG, tudo centralizado no mesmo eixo."""
+    from PIL import ImageFilter
+    px = ctx.px
+    f1, f2 = font("semi", px(30)), font("reg", px(20))
+    lg = logo(ctx, 124)                                   # arquivo oficial, sem recolorir
+    trk = px(2)                                           # espaçamento refinado no subtítulo
+    t1 = f1.getlength(nome)
+    t2 = sum(f2.getlength(c) for c in sub) + trk * (len(sub) - 1)
+    pad = px(34)                                          # folga p/ sombra e tratamento local
+    bw = int(max(t1, t2, lg.width) + 2 * pad)
+    bh = int(pad + px(27) * 1.15 + px(5) + px(20) * 1.2 + px(14) + lg.height + pad)
+    txt = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(txt)
+    y = pad
+    d.text(((bw - t1) / 2, y), nome, font=f1, fill=(245, 242, 236, 255)); y += int(px(30) * 1.15) + px(5)
+    x = (bw - t2) / 2
+    for c in sub:
+        d.text((x, y), c, font=f2, fill=(236, 232, 224, 235)); x += f2.getlength(c) + trk
+    y += int(px(20) * 1.2) + px(14)
+    txt.paste(lg, ((bw - lg.width) // 2, y), lg)
+    a = txt.getchannel("A")
+    # tratamento local de legibilidade: sombra suave e muito discreta (sem caixa de fundo)
+    sombra = Image.new("RGBA", (bw, bh), (8, 14, 24, 0))
+    sombra.putalpha(a.filter(ImageFilter.GaussianBlur(px(7))).point(lambda v: int(v * 0.75)))
+    halo = Image.new("RGBA", (bw, bh), (8, 14, 24, 0))
+    halo.putalpha(a.filter(ImageFilter.GaussianBlur(px(26))).point(lambda v: min(110, int(v * 0.6))))
+    im = Image.alpha_composite(Image.alpha_composite(halo, sombra), txt)
+    return Layer(im, ctx.W - bw - px(margem - 20), px(topo - 24))
 
 
 def fundo_navy(ctx):

@@ -13,7 +13,7 @@ def _a_out(t, dur, d=0.4):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
         self.depth = depth
@@ -25,9 +25,11 @@ class FotoCena:
             self.bg = bg.point(lambda v: int(v * 0.55))
             self.bh = int(ctx.W * img.height / img.width)
         self.topo = G.scrim(ctx, 0, px(300), 0.55, topo=True)
-        self.marca = G.texto(ctx, [C.MARCA_TOPO], "bold", 30, C.OFFWHITE, px(64), px(78), sombra=True)
-        d = dl = 0                              # deslocamentos de título/rótulo (modo painel)
-        self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo or rotulo) else None
+        self.marca = G.marca_dagua(ctx)
+        self.topo = G.scrim(ctx, 0, int(ctx.H * 0.17), 0.5, topo=True)   # véu discreto sob a marca (sem caixa)
+        d = 0
+        dl = px(100) if modo != "painel" else 0   # etiqueta no canto inferior esquerdo (y≈1500); no painel, ver abaixo
+        self.fundo = G.scrim(ctx, int(ctx.H * 0.36), ctx.H, 0.78) if (titulo or gancho) else None
         if modo == "painel":                    # texto fora da foto: título acima do painel, rótulo abaixo
             topo_b = (ctx.H - self.bh) // 2
             if titulo and topo_b >= px(420):
@@ -37,7 +39,7 @@ class FotoCena:
                 dl = topo_b - px(84) - px(18) - px(1400)
             elif rotulo and base_b + px(30) + px(84) <= px(1460):
                 dl = base_b + px(30) - px(1400)
-            self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo and d == 0) else None
+            self.fundo = G.scrim(ctx, int(ctx.H * 0.44), ctx.H, 0.5) if ((titulo and d == 0) or gancho) else None
         self.titulo = None
         if titulo:
             tipo, bairro, cidade = titulo
@@ -46,11 +48,29 @@ class FotoCena:
                 G.texto(ctx, [tipo], "black", 132, C.WHITE, px(72), px(1070) + d, maxw=800),
                 G.texto(ctx, [bairro], "xbold", 64, C.AMBER, px(72), px(1230) + d, maxw=800) if bairro else None,
             ]
+        self.gancho = None
+        if gancho:                              # gancho de abertura: cada elemento entra com efeito próprio
+            # 4 níveis (Inter, só variação de peso/tamanho): gancho > convite > características > preço
+            x0, y = px(72), px(1050); E = []                # sobre o piso (parte baixa), preservando a fachada
+            linhas = gancho.get("linhas") or []
+            hl = int(px(58) * 1.16)
+            for k, ln in enumerate(linhas):
+                E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
+            y += hl * len(linhas) + px(30)
+            if gancho.get("destaque"):
+                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, maxw=936), "fade", 1.35, 0.9)); y += px(40) * 1.25 + px(30)
+            if gancho.get("detalhe"):
+                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, maxw=936), "fade", 2.1, 0.9)); y += px(36) * 1.25 + px(26)
+            if gancho.get("preco"):
+                pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), maxw=936)
+                E.append((pr, "fade", 2.75, 1.0))
+                E.append((G.caixa(ctx, x0, int(y) + pr.im.height + px(8), pr.im.width, px(4), C.AMBER + (255,), raio=2), "linha", 3.35, 0.8))
+            self.gancho = E
         self.rotulo = None
-        if rotulo:
-            lab = G.texto(ctx, [rotulo.upper()], "xbold", 40, C.WHITE, px(110), px(1420) + dl, maxw=760)
-            self.rotulo = (G.caixa(ctx, px(64), px(1400) + dl, lab.im.width + px(80), px(84), (16, 34, 58, 205)), lab,
-                           G.caixa(ctx, px(80), px(1430) + dl, px(18), px(24), C.AMBER + (255,), raio=9))
+        if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
+            lab = G.texto(ctx, [rotulo.upper()], "semi", 32, (244, 241, 235), px(116), px(1424) + dl, maxw=700, sombra=False)
+            self.rotulo = (G.caixa(ctx, px(64), px(1400) + dl, lab.im.width + px(92), px(76), (34, 36, 40, 196), raio=38), lab,
+                           G.caixa(ctx, px(88), px(1430) + dl, px(16), px(16), C.AMBER + (255,), raio=8))
 
     def frame(self, t):
         ctx = self.ctx
@@ -69,9 +89,19 @@ class FotoCena:
         else:
             base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:
-            self.fundo.blit(base)
-        self.topo.blit(base)
-        self.marca.blit(base, 0.95)
+            self.fundo.blit(base, min(_a_in(t, 0.0, 0.6), _a_out(t, self.dur, 0.6)) if self.gancho else 1.0)
+        self.topo.blit(base, 1.0)
+        self.marca.blit(base, 0.96)
+        if self.gancho:
+            out = _a_out(t, self.dur, 0.6)
+            for L, kind, t0, d in self.gancho:
+                p = G.out_cubic(_a_in(t, t0, d))
+                if p <= 0:
+                    continue
+                if kind == "linha":                                   # fio âmbar sob o preço: desenha da esquerda p/ direita
+                    L.reveal(base, p, "x", soft=0.04, alpha=out)
+                else:                                                 # fade-in + subida mínima (10 px), easing suave
+                    L.blit(base, p * out, int((1 - p) * ctx.px(10)))
         if self.titulo:
             a = _a_out(t, self.dur, 0.5)
             for L in self.titulo:
@@ -134,31 +164,45 @@ class FechamentoCena:
     modo "proprietario": 'Tem casa pra vender? Me manda VENDER no direct.'"""
     def __init__(self, ctx, cta="VENDER", handle=C.HANDLE, dur=C.FECHAMENTO_S, publico="comprador"):
         self.ctx, self.dur = ctx, dur
-        self.bg = G.fundo_navy(ctx)
         px, cx = ctx.px, ctx.W // 2
+        base = np.asarray(G.fundo_navy(ctx), np.float32)
+        self.pad = px(120)
+        big = np.pad(base, ((0, 0), (self.pad, self.pad), (0, 0)), mode="edge")
+        yy, xx = np.mgrid[0:ctx.H, 0:big.shape[1]].astype(np.float32)
+        g = np.exp(-(((xx - big.shape[1] * 0.72) / px(520)) ** 2 + ((yy - ctx.H * 0.30) / px(620)) ** 2))[..., None]
+        big = big * (1 - 0.14 * g) + np.array(C.AMBER, np.float32) * 0.14 * g            # luz âmbar suave
+        self.bg_big = Image.fromarray(np.clip(big, 0, 255).astype(np.uint8))
         logo = G.logo(ctx, 420)
         lay = Image.new("RGBA", (ctx.W, ctx.H), (0, 0, 0, 0)); lay.paste(logo, (cx - logo.width // 2, px(1250)), logo)
         if publico == "proprietario":
             titulo, chamada, apoio = ["Tem casa pra", "vender?"], f"Me manda {cta} no direct", None
         else:
             titulo, chamada, apoio = ["Gostou", "da casa?"], "Me chama no direct", ["Eu te direciono para", "um consultor da LOG."]
-        self.el = [
-            (G.texto(ctx, titulo, "black", 104, C.WHITE, cx, px(400), "center", sombra=False), 0.05),
-            (G.tag(ctx, chamada, cx, px(700), size=38, align="center"), 0.45),
-        ]
-        if apoio:
-            self.el.append((G.texto(ctx, apoio, "reg", 36, C.OFFWHITE, cx, px(800), "center", sombra=False, maxw=900), 0.7))
-        self.el += [
-            (G.texto(ctx, ["Victor Borelli"], "black", 76, C.WHITE, cx, px(985), "center", sombra=False), 0.95),
-            (G.texto(ctx, ["Captador imobiliário"], "semi", 40, C.AMBER, cx, px(1077), "center", sombra=False), 1.1),
-            (G.texto(ctx, [C.REGIAO], "reg", 32, C.OFFWHITE, cx, px(1143), "center", sombra=False, maxw=900), 1.25),
-            (G._crop(lay), 1.4),
-            (G.texto(ctx, [handle], "semi", 36, C.OFFWHITE, cx, px(1560), "center", sombra=False), 1.6),
-        ]
+        T = lambda *a, **k: G.texto(ctx, *a, sombra=False, **k)
+        self.tit = [(T([ln], "black", 104, C.WHITE, cx, px(400) + k * int(px(104) * 1.12), "center"), 0.1 + 0.25 * k, 0.7)
+                    for k, ln in enumerate(titulo)]
+        self.tag = G.tag(ctx, chamada, cx, px(700), size=38, align="center")
+        self.apoio = (T(apoio, "reg", 36, C.OFFWHITE, cx, px(800), "center", maxw=900), 1.15, 0.7) if apoio else None
+        self.linha = G.caixa(ctx, cx - px(90), px(920), px(180), px(5), C.AMBER + (255,), raio=3)
+        self.nome = T(["Victor Borelli"], "black", 76, C.WHITE, cx, px(985), "center")
+        self.cargo = T(["Captador imobiliário"], "semi", 40, C.AMBER, cx, px(1077), "center")
+        self.regiao = T([C.REGIAO], "reg", 32, C.OFFWHITE, cx, px(1143), "center", maxw=900)
+        self.logo = G._crop(lay)
+        self.arroba = T([handle], "semi", 36, C.OFFWHITE, cx, px(1560), "center")
 
     def frame(self, t):
-        im = self.bg.copy()
-        for L, t0 in self.el:
-            a = _a_in(t, t0, 0.4)
-            L.blit(im, a, int((1 - a) * self.ctx.px(26)))
+        ctx = self.ctx
+        ox = int(self.pad + (min(t / self.dur, 1.0) - 0.5) * self.pad * 1.6)              # luz de fundo desliza devagar
+        im = self.bg_big.crop((ox, 0, ox + ctx.W, ctx.H))
+        ia = lambda t0, d: G.out_cubic(_a_in(t, t0, d))
+        sobe = lambda L, t0, d, mv=10: L.blit(im, ia(t0, d), int((1 - ia(t0, d)) * ctx.px(mv)))   # fade + subida mínima
+        for L, t0, d in self.tit:
+            sobe(L, t0, d)
+        sobe(self.tag, 0.8, 0.8)
+        if self.apoio:
+            sobe(self.apoio[0], 1.0, 0.8)
+        self.linha.reveal(im, ia(1.4, 0.7), "x", soft=0.05)
+        for L, t0, d in ((self.nome, 1.6, 0.8), (self.cargo, 1.8, 0.8), (self.regiao, 1.95, 0.8),
+                         (self.logo, 2.2, 0.9), (self.arroba, 2.6, 0.8)):
+            sobe(L, t0, d)
         return im

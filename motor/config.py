@@ -23,7 +23,12 @@ FOTO_S = 2.3               # duração padrão por foto
 TETO_FOTOS_S = 26.0        # teto do tempo total só de fotos
 FOTO_MIN_S = 1.5
 CARD_S = 2.8
-FECHAMENTO_S = 3.8
+FECHAMENTO_S = 6.0
+
+ABERTURA_MIN_S = 8.0       # duração mínima da 1ª cena quando há gancho (tempo de leitura)
+# Biblioteca editorial discreta: corte limpo (0 s), dissolução curta, continuidade direcional (push suave). Sem giros/zooms.
+TRANS_EDITORIAL = [("fade", 0.5), ("corte", 0.0), ("fade", 0.5), ("fade", 0.45), ("corte", 0.0),
+                   ("push", 0.7), ("fade", 0.5), ("fade", 0.45), ("corte", 0.0), ("fade", 0.5)]   # nunca >2 iguais seguidas
 
 TRANSICOES = {
     "dinamico": ["fade", "wipe", "zoomthru", "whip", "iris", "slideup"],
@@ -47,6 +52,7 @@ class Ctx:
     crf: int = 15
     preset: str = "medium"
     max_side: int = 4000
+    trans_s: float = 0.5
 
     @property
     def S(self):
