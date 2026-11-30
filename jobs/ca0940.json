@@ -18,7 +18,7 @@
     "7": "Área gourmet",
     "8": "Área gourmet",
     "9": "Banheiro",
-    "10": "Quarto",
+    "10": "Suíte",
     "11": "Quarto",
     "12": "Banheiro",
     "13": "Quarto",
@@ -30,14 +30,16 @@
     "19": "Quadra de areia do condomínio"
   },
   "gancho": {
+    "estilo": "premium",
+    "kicker": "Condomínio Vila dos Salgueiros",
     "linhas": [
-      "VEM CONHECER ESSE IMÓVEL",
-      "E VER COMO É MORAR EM",
+      "VEM CONHECER",
+      "ESSE IMÓVEL E VER",
+      "COMO É MORAR EM",
       "CONDOMÍNIO FECHADO"
     ],
     "destaque": "COM TODA SEGURANÇA E CONFORTO!",
     "detalhe": [
-      "Condomínio Vila dos Salgueiros",
       "130 m² | Jardim Pacaembu - Americana/SP"
     ]
   },

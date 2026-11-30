@@ -43,11 +43,11 @@ def _bbox(E, ctx):
 def escolher_layout(ctx, frames, gancho, slug="", candidatos=None):
     """Retorna (nome_do_layout, {layout: custo}). Empates (≤ 8 % do melhor) desempatam pelo slug → variedade entre vídeos."""
     from . import layouts
-    from .scenes import bloco_gancho
+    from .scenes import bloco
     imp = mapa_importancia(frames)
     custos = {}
     for nome in (candidatos or layouts.ORDEM):
-        x0, y0, x1, y1 = _bbox(bloco_gancho(ctx, gancho, layouts.LAYOUTS[nome]), ctx)
+        x0, y0, x1, y1 = _bbox(bloco(ctx, gancho, layouts.LAYOUTS[nome]), ctx)
         k = AW / ctx.W
         r = imp[max(int(y0 * k) - 2, 0):int(y1 * k) + 2, max(int(x0 * k) - 2, 0):int(x1 * k) + 2]
         custos[nome] = float(r.mean()) + (0.0 if layouts.LAYOUTS[nome]["hook"] == "baixo" else 0.03)   # leve preferência por baixo (piso, preserva a fachada)

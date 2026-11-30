@@ -13,7 +13,7 @@ def _layout_inteligente(job, foto0, ctx, dur_foto, foco, mov, cam, cam_pad):
     num, path = foto0
     img = ingest.carregar(path, min(ctx.max_side, 1600))
     preset = M.escolher(0, *img.size, mov.get(str(num)))
-    d = max(dur_foto, C.ABERTURA_MIN_S)
+    d = max(dur_foto, scenes.duracao_gancho_premium(job['gancho']) if job['gancho'].get('estilo') == 'premium' else C.ABERTURA_MIN_S)
     dep = None
     if cam.get(str(num), cam_pad) == "2.5d":
         dep, _ = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{min(ctx.max_side, 1600)}")
@@ -56,7 +56,10 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
         t = ((titulo or tipo), bairro and (f"em {bairro}" if not titulo else bairro), cidade) if (i == 0 and not gancho) else None
         d = float(duracoes.get(str(num), dur_foto))                       # duração por ambiente (job "duracoes")
         if i == 0:                                                         # abertura: tempo p/ ler o gancho com calma
-            d = max(d, C.ABERTURA_MIN_S) if gancho else d + 0.6
+            if gancho and gancho.get("estilo") == "premium":                # leitura calma: o gancho completo fica parado ~3 s
+                d = max(d, scenes.duracao_gancho_premium(gancho))
+            else:
+                d = max(d, C.ABERTURA_MIN_S) if gancho else d + 0.6
         modo = enq.get(str(num), enq_pad)
         if modo == "auto":
             modo = "painel" if img.width / img.height >= 1.2 else "cobrir"

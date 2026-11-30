@@ -100,8 +100,10 @@ def _crop(full, pad=6):
     return Layer(full.crop((l, t, r, b)), l, t)
 
 
-def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=True, maxw=None):
-    """Bloco de texto multilinha em supersampling 2x (serrilhado zero). x = âncora. Retorna Layer."""
+def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=True, maxw=None, trk=0.0):
+    """Bloco de texto multilinha em supersampling 2x (serrilhado zero). x = âncora. Retorna Layer.
+    sombra: True = deslocada (padrão aprovado) | "suave" = sombra difusa premium (profundidade sem escurecer a foto) | False.
+    trk = espaçamento entre letras (px de design)."""
     from dataclasses import replace
     c2 = replace(ctx, W=ctx.W * 2, H=ctx.H * 2)
     full = Image.new("RGBA", (c2.W, c2.H), (0, 0, 0, 0))
@@ -109,14 +111,31 @@ def texto(ctx, linhas, kind, size, fill, x, y, align="left", gap=1.12, sombra=Tr
     cy = y * 2
     for ln in linhas:
         f, s = fit(kind, ln, c2.px(size), c2.px(maxw) if maxw else c2.W)
-        w = f.getlength(ln)
+        t2 = c2.px(trk) if trk else 0
+        w = (sum(f.getlength(ch) for ch in ln) + t2 * (len(ln) - 1)) if trk else f.getlength(ln)
         x2 = x * 2
         px_ = x2 - w / 2 if align == "center" else (x2 - w if align == "right" else x2)
-        if sombra:
+        if sombra is True:
             d.text((px_ + c2.px(2), cy + c2.px(3)), ln, font=f, fill=(0, 0, 0, 175))
-        d.text((px_, cy), ln, font=f, fill=tuple(fill) + (255,))
+        if trk:
+            cx = px_
+            for ch in ln:
+                d.text((cx, cy), ch, font=f, fill=tuple(fill) + (255,)); cx += f.getlength(ch) + t2
+        else:
+            d.text((px_, cy), ln, font=f, fill=tuple(fill) + (255,))
         cy += int(s * gap)
-    return _crop(full.resize((ctx.W, ctx.H), Image.LANCZOS))
+    if sombra == "suave":                                  # sombra difusa: halo escuro suave atrás das letras
+        from PIL import ImageFilter
+        a = full.getchannel("A")
+        sh = a.filter(ImageFilter.GaussianBlur(c2.px(9))).point(lambda v: int(v * 0.62))
+        sh2 = a.filter(ImageFilter.GaussianBlur(c2.px(2.2))).point(lambda v: int(v * 0.40))
+        base = Image.new("RGBA", full.size, (0, 0, 0, 0))
+        for m, dy in ((sh, c2.px(5)), (sh2, c2.px(3))):
+            lay = Image.new("RGBA", full.size, (8, 14, 26, 0)); lay.putalpha(m)
+            lay = lay.transform(full.size, Image.AFFINE, (1, 0, 0, 0, 1, -dy))
+            base = Image.alpha_composite(base, lay)
+        full = Image.alpha_composite(base, full)
+    return _crop(full.resize((ctx.W, ctx.H), Image.LANCZOS), pad=(14 if sombra == "suave" else 6))
 
 
 def etiqueta(ctx, texto, x, y, h=66, tam=28.6):

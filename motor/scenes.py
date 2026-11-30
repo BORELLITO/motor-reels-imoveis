@@ -40,6 +40,60 @@ def bloco_gancho(ctx, gancho, lay, y_topo=None):
     return E
 
 
+HOOK_FIM_PREMIUM = 5.1                                  # instante (s) em que o último elemento termina de entrar (sem preço)
+HOOK_LEITURA_S = 3.2                                    # tempo com o gancho COMPLETO parado na tela (leitura sem correria)
+
+
+def duracao_gancho_premium(gancho):
+    return HOOK_FIM_PREMIUM + (0.6 if gancho.get("preco") else 0.0) + HOOK_LEITURA_S + 0.6
+
+
+def bloco_gancho_premium(ctx, gancho, lay):
+    """Gancho premium (mesma linguagem visual da capa): kicker âmbar > título grande > fio âmbar > destaque âmbar > dados (pílula + local) > preço.
+    Sombra difusa em vez de véu pesado; entrada escalonada e lenta; tudo permanece na tela para leitura calma."""
+    px = ctx.px
+    al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
+    y = px(880) if lay["hook"] == "baixo" else px(330); E = []
+    S = "suave"
+    if gancho.get("kicker"):
+        E.append((G.texto(ctx, [gancho["kicker"].upper()], "bold", 34, C.AMBER, x0, y, align=al, maxw=936, sombra=S, trk=2.2), "fade", 0.4, 0.9)); y += px(34) + px(30)
+    hl = int(px(78) * 1.08)
+    for k, ln in enumerate(gancho.get("linhas") or []):
+        E.append((G.texto(ctx, [ln], "black", 78, C.WHITE, x0, y + k * hl, align=al, maxw=936, sombra=S), "fade", 0.9 + 0.5 * k, 0.9))
+    y += hl * len(gancho.get("linhas") or []) + px(26)
+    xr = {"left": x0, "right": x0 - px(120), "center": x0 - px(60)}[al]
+    E.append((G.caixa(ctx, xr, int(y), px(120), px(6), C.AMBER + (255,), raio=3), "linha", 3.0, 0.7)); y += px(6) + px(26)
+    dest = gancho.get("destaque") or []
+    for k, ln in enumerate([dest] if isinstance(dest, str) else dest):
+        E.append((G.texto(ctx, [ln], "xbold", 46, C.AMBER, x0, y, align=al, maxw=936, sombra=S), "fade", 3.3 + 0.2 * k, 0.9)); y += int(px(46) * 1.2)
+    y += px(22)
+    dets = gancho.get("detalhe") or []
+    for k, det in enumerate([dets] if isinstance(dets, str) else dets):
+        t0 = 4.2 + 0.2 * k
+        if "|" in det:                                        # "130 m² | Bairro": pílula âmbar + local
+            area, local = [x.strip() for x in det.split("|", 1)]
+            pill = G.tag(ctx, area, px(72), int(y), size=38)
+            loc = G.texto(ctx, [local], "semi", 40, C.OFFWHITE, 0, int(y), maxw=936 - 200, sombra=S)
+            gap = px(24); tot = pill.im.width + gap + loc.im.width
+            left = {"left": x0, "right": x0 - tot, "center": x0 - tot // 2}[al]
+            pill.x = left; loc.x = left + pill.im.width + gap; loc.y = pill.y + (pill.im.height - loc.im.height) // 2
+            E.append((pill, "fade", t0, 0.9)); E.append((loc, "fade", t0, 0.9)); y += pill.im.height + px(22)
+        else:
+            E.append((G.texto(ctx, [det], "semi", 40, C.OFFWHITE, x0, y, align=al, maxw=936, sombra=S), "fade", t0, 0.9)); y += int(px(40) * 1.3) + px(14)
+    if gancho.get("preco"):
+        E.append((G.texto(ctx, [gancho["preco"]], "black", 88, C.WHITE, x0, int(y) + px(6), align=al, maxw=936, sombra=S), "fade", 4.8, 0.9))
+    if lay["hook"] == "baixo":
+        fim = max(l.y + l.im.height for l, *_ in E)
+        if fim > px(1470):
+            for l, *_ in E:
+                l.y -= fim - px(1470)
+    return E
+
+
+def bloco(ctx, gancho, lay):
+    return (bloco_gancho_premium if gancho.get("estilo") == "premium" else bloco_gancho)(ctx, gancho, lay)
+
+
 class FotoCena:
     def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
@@ -82,7 +136,7 @@ class FotoCena:
             ]
         self.gancho = None
         if gancho:                              # gancho de abertura: cada elemento entra com efeito próprio
-            self.gancho = bloco_gancho(ctx, gancho, lay)
+            self.gancho = bloco(ctx, gancho, lay)
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
             L = G.etiqueta(ctx, rotulo, 64, 1412 + 100)                      # posição TRAVADA no vídeo todo; o layout escolhe o lado
