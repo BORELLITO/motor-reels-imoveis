@@ -47,7 +47,7 @@
   "legenda_gancho": "Vem conhecer esse imóvel e ver como é morar em condomínio fechado com toda segurança e conforto! 🏡",
   "publico": "comprador",
   "acabamento": "cinema",
-  "camera": "2.5d",
+  "camera": "normal",
   "cameras": {},
   "enquadramento": "cobrir",
   "enquadramentos": {},
@@ -197,7 +197,7 @@
     ],
     "6": [
       "A casa não termina na sala",
-      "A porta de vidro leva para fora."
+      "A porta de vidro te leva direto pra área gourmet."
     ],
     "7": [
       "Domingo tem endereço",
@@ -273,5 +273,6 @@
   "legendas_integradas": true,
   "excluir": [
     14
-  ]
+  ],
+  "mostrar_rotulo": false
 }

@@ -68,7 +68,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
         if cam.get(str(num), cam_pad) == "2.5d":
             dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
             avisos_cam.append(origem)
-        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep,
+        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, (None if (job.get("legendas_integradas") and not job.get("mostrar_rotulo", True)) else rot.get(str(num))), modo, dep,
                                     inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho, layout=lay,
                                     descricao=(None if i == 0 else desc.get(str(num))), integrada=bool(job.get("legendas_integradas"))))
     if job.get("resumo") or ((job.get("dados") or job.get("diferenciais")) and job.get("card", True)):      # "card": false = só usa `dados` na capa/legenda, sem cena de card
