@@ -36,7 +36,11 @@ Padrão: **vídeo mudo** (a música entra no Instagram). `--musica arq.mp3` = tr
 ## Enquadramento (9:16 sem inventar nada)
 `"enquadramento"`: `cobrir` (padrão, corta e faz pan) | `painel` (foto INTEIRA sobre fundo desfocado dela mesma) | `auto` (paisagem→painel, retrato→cobrir). Por foto: `"enquadramentos": {"3": "painel"}`. Fotos HEIC (iPhone) aceitas.
 
-## Câmera 2.5D (paralaxe por profundidade)
+## Estilo cinema (padrão recomendado desde v0.12.0)
+`"movimento_estilo": "cine"` (câmera de cinema: varredura A→B em cada cômodo, alternando esquerda→direita e direita→esquerda, com push/pull suave e easing de gimbal; só recorte da foto real, zero distorção), `"acabamento": "cinema"` (bloom leve nas luzes, vinheta e grão sutis, cores fiéis), `"camera": "normal"`, `"legendas_integradas": true` + `"mostrar_rotulo": false` (legenda centralizada na própria cena, sem etiqueta), `"descricoes": {"2": ["Título curto", "Detalhe curto."]}` (só nos ambientes principais; texto de benefício escrito a partir da foto e dos dados que o Victor CONFIRMOU — nunca fato não confirmado), `"resumo": {"tag", "titulo", "itens": [["3","quartos"]], "rodape"}` (cena de dados antes do fechamento), `"excluir": [14]` (fotos repetidas). Saída sempre 1080x1920 @ 60 fps, mudo. Duração-alvo: ~95–100 s (≈5,4 s por cômodo; banheiros/cozinha/suíte um pouco mais). Modelo: `jobs/modelo_premium.json`; exemplo real: `jobs/ca0940.json`.
+
+## Câmera 2.5D (paralaxe por profundidade) — NÃO usar por padrão
+Móveis altos e quinas retas (armários, portas) deformam com a paralaxe (visto no CA0940). O estilo cinema usa `"camera": "normal"`.
 `"camera": "2.5d"` (todas) ou `"cameras": {"2": "2.5d"}` (por foto). Dolly-in + deriva lateral leve; só move pixels da foto real.
 Modelo real (Depth Anything V2 **Small**, Apache-2.0; os maiores são não-comerciais, não usar): `python scripts/baixar_modelo.py` (no seu PC, confere SHA-256) ou salve `depth_anything_v2_small.onnx` em `models/` (fora do Git).
 Sem o modelo o motor usa uma heurística de baixa qualidade e AVISA. Não vale no modo `painel`. Fotos muito planas/fachadas podem distorcer: use `cameras` só nas boas.

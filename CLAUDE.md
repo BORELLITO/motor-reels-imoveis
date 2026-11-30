@@ -9,3 +9,4 @@ Dono: Victor Borelli, captador da LOG (NÃO é corretor). Só roda; não reescre
 - Rascunho ≠ aprovado ≠ publicado. Nada é postado sem aprovação explícita.
 - Antes de alterar código: `python tests/smoke_test.py`. Mudanças mínimas, reversíveis.
 Subagentes só se houver ganho real: ingest (checar fotos), revisão visual da prévia (contact sheet), legenda. O render é determinístico e não precisa de LLM.
+- Estilo padrão (v0.12.0): `movimento_estilo: cine`, `acabamento: cinema`, `camera: normal` (NUNCA 2.5D por padrão: deforma móveis/portas), legendas integradas e centralizadas, 60 fps, ~95–100 s. Legendas (`descricoes`/`resumo`) só com fatos que o Victor confirmou; passam pelo compliance. Texto/legendas são escritos na entrevista (olhando as fotos) e aprovados antes do render.

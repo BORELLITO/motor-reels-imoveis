@@ -40,6 +40,8 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
         mov = {**M.sortear([n for n, _ in fotos], int(auto.get("seed", 1)), {str(k): v for k, v in (auto.get("fixos") or {}).items()},
                            {str(k): v for k, v in (auto.get("laterais") or {}).items()}), **mov}
     desc = {str(k): v for k, v in (job.get("descricoes") or {}).items()}      # legenda por ambiente: [título, detalhe]
+    if job.get("movimento_estilo") == "cine":          # câmera de cinema automática: varredura A→B alternando esq→dir / dir→esq (fixos do job prevalecem)
+        mov = {**{str(n): ("cine_lr" if k % 2 == 0 else "cine_rl") for k, (n, _) in enumerate(fotos)}, **{k: v for k, v in mov.items() if (job.get("movimentos") or {}).get(k)}}
     cam = {str(k): v for k, v in (job.get("cameras") or {}).items()}
     cam_pad = job.get("camera", "normal")
     enq = {str(k): v for k, v in (job.get("enquadramentos") or {}).items()}

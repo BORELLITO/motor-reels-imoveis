@@ -9,8 +9,8 @@
     "1": "Fachada"
   },
   "publico": "comprador",
-  "acabamento": "suave",
-  "camera": "2.5d",
+  "acabamento": "cinema",
+  "camera": "normal",
   "cameras": {},
   "enquadramento": "cobrir",
   "enquadramentos": {},
@@ -27,5 +27,39 @@
   "identificacao_log_confirmada": true,
   "layout": "auto",
   "preco": "",
-  "_ajuda": "gancho: opcional (se faltar, o motor gera com tipo/cidade/área/bairro/preco). layout: auto|classico|direita|centro|editorial|espelho. foto_s: auto|número. preco: só se o Victor informar."
+  "_ajuda": "gancho: opcional (se faltar, o motor gera com tipo/cidade/área/bairro/preco). layout: auto|classico|direita|centro|editorial|espelho. foto_s: auto|número. preco: só se o Victor informar. | descricoes: {nº da foto: [título, detalhe]} (só nos ambientes principais; sem dado que o Victor não confirmou). resumo: cena final com dados CONFIRMADOS. excluir: fotos repetidas. camera: normal (recorte puro, zero distorção) — 2.5d só se pedido e conferido. movimento_estilo: cine.",
+  "movimento_estilo": "cine",
+  "legendas_integradas": true,
+  "mostrar_rotulo": false,
+  "transicoes_fixas": {},
+  "duracoes": {},
+  "descricoes": {
+    "2": [
+      "Título curto (até ~30 letras)",
+      "Detalhe curto, com pontuação."
+    ]
+  },
+  "resumo": {
+    "tag": "A CASA",
+    "titulo": [
+      "Tudo isso",
+      "em X m²."
+    ],
+    "itens": [
+      [
+        "3",
+        "quartos"
+      ],
+      [
+        "1",
+        "suíte"
+      ],
+      [
+        "2",
+        "vagas"
+      ]
+    ],
+    "rodape": "Condomínio · R$ preço"
+  },
+  "excluir": []
 }

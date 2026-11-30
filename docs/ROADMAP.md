@@ -22,6 +22,9 @@ Expandir cômodo com IA generativa cria área que não existe -> risco de public
 Feito: 60 fps, câmera 2.5D integrada, 5 s uniformes por cômodo, transições cinema, auditoria automática no render final, SHA-256 do modelo, testes ampliados (transições, sorteio reproduzível, compliance de gancho, job 2.5D completo), repo público documentado.
 Aprovado pelo Victor: vídeo do sobrado (`jobs/sobrado1_cheia.json`). Publicação: só com aprovação dele.
 
+## Status v0.12.0 (30/11/2026) — estilo cinema (autorizado pelo Victor: "virar realmente um motor")
+Câmera de cinema A→B alternada com easing de gimbal (`cine_lr`/`cine_rl`, `movimento_estilo: cine`), acabamento `cinema`, legendas integradas por cômodo (`descricoes`), cena `resumo`, `excluir`, `mostrar_rotulo`. 2.5D desligado por padrão (deformava o armário no CA0940). Travas no `tests/smoke_test.py` ("cinema OK") e no CI. Pendente só o render final do CA0940 após aprovação do Victor.
+
 ## Backlog (NÃO autorizado — só quando o Victor mandar "faz")
 **Lote 2** (capa FEITA em v0.9.0: `motor/capa.py` gera `<slug>_capa.png` + `_capa_grade.png` e confere a zona segura y 240–1680): pré-checagem de fotos (OCR de números/placas/documentos, desfoque, resolução, duplicadas, contact sheet); medir velocidade do render antes de otimizar.
 **Lote 3**: teste opcional de upscaler (laboratório, sem alterar o vídeo aprovado); sugestão de nome de cômodo por CLIP (apenas sugestão).

@@ -96,3 +96,28 @@ if __name__ == "__main__":
         assert rc["ok"], (nome, rc)
     assert dry3.get("layout_custos") and set(dry3["layout_custos"]) == set(__import__("motor.layouts", fromlist=["x"]).ORDEM), dry3.get("layout_custos")   # análise da 1ª foto rodou
     print("layouts OK")
+
+    # ---- trava do estilo "cinema" (câmera de cinema, legendas integradas, resumo, exclusão, acabamento) ----
+    from motor import motion as MOT, grade as GR, compliance as CMP
+    import numpy as np
+    for nome in ("cine_lr", "cine_rl"):                         # varredura A→B: de uma borda da foto à outra, sem distorção (só recorte)
+        a, b = MOT.janela(nome, 0.0, 1536, 2048), MOT.janela(nome, 1.0, 1536, 2048)
+        assert min(a[0], b[0]) == 0 and max(a[0] + a[2], b[0] + b[2]) >= 1536 - 1e-6, (nome, a, b)
+        assert abs((a[2] / a[3]) - 9 / 16) < 1e-6 and abs((b[2] / b[3]) - 9 / 16) < 1e-6   # proporção 9:16 preservada (zero esticada)
+    xs = [MOT.ease_cine(i / 20) for i in range(21)]
+    assert all(y >= x for x, y in zip(xs, xs[1:])) and xs[0] == 0 and abs(xs[-1] - 1) < 1e-9
+    jc = {**job3, "slug": "cine1", "camera": "normal", "movimento_estilo": "cine", "legendas_integradas": True, "mostrar_rotulo": False,
+          "descricoes": {"2": ["Título curto", "Detalhe curto."]}, "excluir": [3],
+          "resumo": {"tag": "A CASA", "titulo": ["Tudo isso", "em 100 m²."], "itens": [["3", "quartos"]], "rodape": "Condomínio fechado"}}
+    rj = render.produzir(jc, tmp, out, C.ctx_previa(), dry=True)
+    assert rj["status"].startswith("LIBERADO") and rj["fotos"] == len(fts) - 1, rj                 # foto excluída fica fora
+    cs = render.montar_cenas(gancho_mod_completar(jc), [f for f in fts if f[0] != 3], C.ctx_previa(), [])
+    assert cs[0].preset.startswith("cine_lr") and cs[1].preset.startswith("cine_rl"), (cs[0].preset, cs[1].preset)   # alternância esq→dir / dir→esq
+    c1 = cs[1]; assert c1.desc and c1.rotulo is None                                                 # legenda integrada, sem etiqueta
+    assert np.abs(np.asarray(c1.frame(2.0), np.int16) - np.asarray(c1.base_frame(2.0), np.int16)).max() > 20   # o texto realmente aparece
+    assert cs[-2].frame(3.0).size == (720, 1280)                                                        # cena de resumo renderiza
+    assert not CMP.checar({**jc, "descricoes": {"2": ["Rua das Flores", "123"]}})[1] == []              # compliance cobre as legendas
+    g = GR.Grade(C.ctx_previa(), grao=0.8, vinheta=0.15, contraste=0.05, bloom=0.16)
+    img = np.full((1280, 720, 3), 120, np.uint8); img[100:300, 100:300] = 255
+    o = g(img); assert o.shape == img.shape and o.dtype == np.uint8 and o[200, 200, 0] >= 250 and abs(int(o[900, 360, 0]) - 120) < 20
+    print("cinema OK")
