@@ -5,6 +5,7 @@ PRESETS = {
     # z0,z1 = zoom; px = posição da janela no espaço livre (0..1) para pans
     "zoom_in":  dict(z=(1.00, 1.20), kind="zoom"),
     "zoom_out": dict(z=(1.20, 1.00), kind="zoom"),
+    "zoom_leve": dict(z=(1.00, 1.07), kind="zoom"),
     "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
     "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
     "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
@@ -21,11 +22,11 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
-def janela_base(W, H):
-    """Janela 9:16 máxima dentro da foto (cobre a tela)."""
-    if W / H >= 9 / 16:
-        return H * 9 / 16, H
-    return W, W * 16 / 9
+def janela_base(W, H, aspect=9 / 16):
+    """Maior janela com a proporção `aspect` dentro da foto."""
+    if W / H >= aspect:
+        return H * aspect, H
+    return W, W / aspect
 
 
 def escolher(i, W, H, forcado=None):
@@ -36,12 +37,12 @@ def escolher(i, W, H, forcado=None):
     return ["zoom_in", "tilt_up", "zoom_out", "tilt_down"][i % 4]
 
 
-def quadro(img, preset, t01, size, foco=(0.5, 0.5)):
+def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
     """Recorta (com caixa fracionária) a janela animada e redimensiona para `size`."""
     W, H = img.size
     p = PRESETS[preset]
     e = ease(t01)
-    ww0, wh0 = janela_base(W, H)
+    ww0, wh0 = janela_base(W, H, aspect)
     z = lerp(p["z"][0], p["z"][1], e)
     ww, wh = ww0 / z, wh0 / z
     cx, cy = foco[0] * W, foco[1] * H

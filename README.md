@@ -1,7 +1,7 @@
 # Motor Reels Imóveis
 
 Pasta de **fotos numeradas** (1, 2, 3… na ordem da edição) → **Reels 9:16 1080×1920** com movimento de câmera,
-transições, trilha bossa, card de dados e fechamento da marca (Victor Borelli, captador · LOG).
+transições, card de dados e fechamento da marca (Victor Borelli, captador · LOG).
 Tudo em Python + ffmpeg. **Custo: zero** (sem API paga, sem IA generativa — só as fotos reais).
 
 ## Botão START (3 comandos)
@@ -19,6 +19,12 @@ python run.py jobs/minha-casa.json --dry      # só plano + compliance (não ren
 `rotulos` ({"3": "Sala"}), `foco` ({"1": [0.5, 0.4]} ponto de interesse), `movimentos` ({"2": "pan_lr"}),
 `transicoes` ("dinamico" | "suave"), `cta`, `arroba`, `autorizacao_proprietario`, `identificacao_log_confirmada`.
 **Só aparece no vídeo o que estiver no job** — nada é inventado.
+
+## Áudio
+Padrão: **vídeo mudo** (a música entra no Instagram). `--musica` = trilha bossa opcional; `--musica arq.mp3` = outra.
+
+## Enquadramento (9:16 sem inventar nada)
+`"enquadramento"`: `cobrir` (padrão, corta e faz pan) | `painel` (foto INTEIRA sobre fundo desfocado dela mesma) | `auto` (paisagem→painel, retrato→cobrir). Por foto: `"enquadramentos": {"3": "painel"}`. Fotos HEIC (iPhone) aceitas.
 
 ## Regras fixas
 - Só fotos reais, sem IA generativa; sem endereço, telefone, CPF ou dado pessoal (o portão bloqueia).

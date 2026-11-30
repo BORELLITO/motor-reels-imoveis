@@ -1,5 +1,5 @@
 """CAMADA 8 — Cenas: foto com movimento + títulos, card de dados, fechamento da marca."""
-from PIL import Image
+from PIL import Image, ImageFilter
 from . import config as C, graphics as G, motion as M
 
 
@@ -12,10 +12,14 @@ def _a_out(t, dur, d=0.4):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None):
-        self.ctx, self.img, self.preset, self.foco, self.dur = ctx, img, preset, foco, dur
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir"):
+        self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.size = (ctx.W, ctx.H)
         px = ctx.px
+        if modo == "painel":                   # foto INTEIRA (sem cortar) sobre fundo desfocado da própria foto
+            bg = M.quadro(img, "zoom_in", 0, self.size, foco).filter(ImageFilter.GaussianBlur(px(46)))
+            self.bg = bg.point(lambda v: int(v * 0.55))
+            self.bh = int(ctx.W * img.height / img.width)
         self.topo = G.scrim(ctx, 0, px(300), 0.55, topo=True)
         self.marca = G.texto(ctx, [C.MARCA_TOPO], "bold", 30, C.OFFWHITE, px(64), px(78), sombra=True)
         self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo or rotulo) else None
@@ -35,7 +39,12 @@ class FotoCena:
 
     def frame(self, t):
         ctx = self.ctx
-        base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
+        if self.modo == "painel":
+            base = self.bg.copy()
+            fg = M.quadro(self.img, "zoom_leve", t / self.dur, (ctx.W, self.bh), aspect=self.img.width / self.img.height)
+            base.paste(fg, (0, (ctx.H - self.bh) // 2))
+        else:
+            base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:
             self.fundo.blit(base)
         self.topo.blit(base)

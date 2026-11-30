@@ -3,7 +3,11 @@ import re
 from pathlib import Path
 from PIL import Image, ImageOps
 
-EXT = {".jpg", ".jpeg", ".png", ".webp"}
+EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
+try:                                   # fotos de iPhone (HEIC)
+    import pillow_heif; pillow_heif.register_heif_opener()
+except ImportError:
+    EXT -= {".heic", ".heif"}
 
 
 def listar(pasta):

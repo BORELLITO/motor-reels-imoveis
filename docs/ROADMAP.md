@@ -1,6 +1,13 @@
-# Roadmap
-1. (feito) v0.1: motor completo, testado com fotos sintéticas.
-2. Primeira casa real: ajustar ritmo/foco e travar padrão visual.
-3. Música: trilha variável por duração (hoje corta/loop+fade).
-4. Opcional: gl-transitions ou HyperFrames para efeitos extras, se o ganho justificar.
-5. Legenda pronta (`legenda.md`) gerada junto do vídeo.
+# Roadmap (v0.2 em 30/11/2026)
+Feito: motor v0.1 + mudo por padrão, HEIC, enquadramento painel/auto. Testado: full-res 1080x1920 (13,9 s de vídeo em ~25 s) com fotos sintéticas.
+NÃO testado: fotos reais; foco automático; textos sobre o modo painel em fotos claras.
+
+## Upgrades planejados (ordem)
+1. **Câmera 2.5D (parallax por mapa de profundidade)**: Depth Anything V2 Small (ONNX, CPU) -> dolly-in/orbit leve (±3-6°) com preenchimento clássico (OpenCV, não generativo). BLOQUEIO: sandbox não acessa huggingface.co; liberar o domínio em Settings > Capabilities OU enviar o arquivo .onnx.
+2. Foco automático por saliência (FFT spectral residual) com revisão do Victor.
+3. Acabamento cine: motion blur direcional nas transições, camera shake sutil, light leak opcional, LUT.
+4. Legenda pronta gerada junto (legenda.md).
+5. Opcional: HyperFrames/Remotion só se houver ganho que o motor atual não cubra.
+
+## Política de "recriar/expandir ambiente" (decisão do Victor/LOG)
+Expandir cômodo com IA generativa cria área que não existe -> risco de publicidade enganosa. Permitido no motor: fundo desfocado/estendido da própria foto. Proibido: gerar móveis, paredes, vistas, cômodos.

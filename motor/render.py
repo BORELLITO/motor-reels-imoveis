@@ -12,6 +12,8 @@ def montar_cenas(job, fotos, ctx):
     rot = {str(k): v for k, v in (job.get("rotulos") or {}).items()}
     foco = {str(k): v for k, v in (job.get("foco") or {}).items()}
     mov = {str(k): v for k, v in (job.get("movimentos") or {}).items()}
+    enq = {str(k): v for k, v in (job.get("enquadramentos") or {}).items()}
+    enq_pad = job.get("enquadramento", "cobrir")
     titulo = job.get("titulo")
     tipo = (job.get("tipo") or "Casa"); bairro = job.get("bairro") or ""; cidade = job.get("cidade") or "Americana"
     lista = []
@@ -20,7 +22,10 @@ def montar_cenas(job, fotos, ctx):
         preset = M.escolher(i, *img.size, mov.get(str(num)))
         t = ((titulo or tipo), bairro and (f"em {bairro}" if not titulo else bairro), cidade) if i == 0 else None
         d = dur_foto + (0.6 if i == 0 else 0)
-        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num))))
+        modo = enq.get(str(num), enq_pad)
+        if modo == "auto":
+            modo = "painel" if img.width / img.height >= 1.2 else "cobrir"
+        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo))
     if job.get("dados") or job.get("diferenciais"):
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE)))
@@ -69,9 +74,13 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
             a = T.aplicar(trans[ativos[0]], a, b, (t - starts[j]) / C.TRANSICAO_S)
         enc.stdin.write(grade(a).tobytes())
     enc.stdin.close(); enc.wait()
-    audio.preparar(total, wav, musica)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mudo), "-i", str(wav), "-map", "0:v",
-                    "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
-                    str(saida)], check=True)
+    if musica:                                   # padrão: SEM música (Victor coloca no Instagram)
+        audio.preparar(total, wav, None if musica == "padrao" else musica)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mudo), "-i", str(wav), "-map", "0:v",
+                        "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+                        str(saida)], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mudo), "-c", "copy", "-an",
+                        "-movflags", "+faststart", str(saida)], check=True)
     info.update(saida=str(saida), frames=nf, render_s=round(time.time() - t0))
     return info

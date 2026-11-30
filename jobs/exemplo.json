@@ -9,6 +9,7 @@
   "foco": {},
   "movimentos": {},
   "transicoes": "dinamico",
+  "enquadramento": "cobrir",
   "cta": "VENDER",
   "arroba": "@victorborelli.imoveis",
   "autorizacao_proprietario": true,

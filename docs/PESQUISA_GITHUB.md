@@ -11,3 +11,6 @@
 | Pacotes pagos (Listing Video Studio, RE Walkthrough Pro/Higgsfield) | Não usar | Custo; IA que anima cômodos pode inventar características do imóvel |
 
 Regra: só fotos reais (IA de vídeo pode inventar o que o imóvel não tem).
+
+## Status de integração (honesto)
+Nenhum projeto de terceiros está instalado/integrado no código. Foram usados só os conceitos (Ken Burns, xfade, gl-transitions) reimplementados em numpy/PIL. Candidato real de integração: Depth Anything V2 (parallax) — ver ROADMAP.
