@@ -12,6 +12,28 @@ def _a_out(t, dur, d=0.4):
     return min(1.0, max(0.0, (dur - t) / d))
 
 
+def bloco_gancho(ctx, gancho, lay, y_topo=None):
+    """Camadas do gancho (4 níveis, só Inter): gancho > convite > características > preço. Retorna [(Layer, efeito, t0, dur)]."""
+    px = ctx.px
+    al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
+    y = px(1050) if lay["hook"] == "baixo" else px(340); E = []   # embaixo (piso) ou no alto (abaixo da marca), conforme o layout
+    linhas = gancho.get("linhas") or []
+    hl = int(px(58) * 1.16)
+    for k, ln in enumerate(linhas):
+        E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, align=al, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
+    y += hl * len(linhas) + px(30)
+    if gancho.get("destaque"):
+        E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, align=al, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
+    if gancho.get("detalhe"):
+        E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, align=al, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
+    if gancho.get("preco"):
+        pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), align=al, maxw=936)
+        E.append((pr, "fade", 2.2, 0.9))
+        xl, wl = (x0, pr.im.width) if al == "left" else (pr.x + 6, pr.im.width - 12)
+        E.append((G.caixa(ctx, xl, int(y) + pr.im.height + px(8), wl, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
+    return E
+
+
 class FotoCena:
     def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
@@ -54,24 +76,7 @@ class FotoCena:
             ]
         self.gancho = None
         if gancho:                              # gancho de abertura: cada elemento entra com efeito próprio
-            # 4 níveis (Inter, só variação de peso/tamanho): gancho > convite > características > preço
-            al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
-            y = px(1050) if lay["hook"] == "baixo" else px(340); E = []   # embaixo (piso) ou no alto (abaixo da marca), conforme o layout
-            linhas = gancho.get("linhas") or []
-            hl = int(px(58) * 1.16)
-            for k, ln in enumerate(linhas):
-                E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, align=al, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
-            y += hl * len(linhas) + px(30)
-            if gancho.get("destaque"):
-                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, align=al, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
-            if gancho.get("detalhe"):
-                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, align=al, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
-            if gancho.get("preco"):
-                pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), align=al, maxw=936)
-                E.append((pr, "fade", 2.2, 0.9))
-                xl, wl = (x0, pr.im.width) if al == "left" else (pr.x + 6, pr.im.width - 12)
-                E.append((G.caixa(ctx, xl, int(y) + pr.im.height + px(8), wl, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
-            self.gancho = E
+            self.gancho = bloco_gancho(ctx, gancho, lay)
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
             L = G.etiqueta(ctx, rotulo, 64, 1412 + 100)                      # posição TRAVADA no vídeo todo; o layout escolhe o lado
@@ -81,7 +86,8 @@ class FotoCena:
                 L.x = (ctx.W - L.im.width) // 2
             self.rotulo = (L,)
 
-    def frame(self, t):
+    def base_frame(self, t):
+        """Só a câmera (sem textos/scrims): usado também para escolher a posição do gancho."""
         ctx = self.ctx
         if self.modo == "painel":
             base = self.bg.copy()
@@ -92,6 +98,11 @@ class FotoCena:
             base = Image.fromarray(self.cam25.frame(self.preset, t / self.dur, self.size, self.foco))
         else:
             base = M.quadro(self.img_hi, self.preset, t / self.dur, self.size, self.foco)
+        return base
+
+    def frame(self, t):
+        ctx = self.ctx
+        base = self.base_frame(t)
         if self.fundo:
             self.fundo.blit(base, min(_a_in(t, 0.0, 0.6), _a_out(t, self.dur, 0.6)) if self.gancho else 1.0)
         self.topo.blit(base, 1.0)

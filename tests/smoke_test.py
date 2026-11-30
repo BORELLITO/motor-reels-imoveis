@@ -94,4 +94,5 @@ if __name__ == "__main__":
         assert cs[0].frame(3.7).size == (720, 1280) and cs[1].frame(1.5).size == (720, 1280)
         rc = capa_mod.gerar(cs[0], C.ctx_previa(), str(tmp / f"capa_{nome}.png"), jj)
         assert rc["ok"], (nome, rc)
+    assert dry3.get("layout_custos") and set(dry3["layout_custos"]) == set(__import__("motor.layouts", fromlist=["x"]).ORDEM), dry3.get("layout_custos")   # análise da 1ª foto rodou
     print("layouts OK")

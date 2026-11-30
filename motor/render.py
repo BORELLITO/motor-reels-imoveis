@@ -7,6 +7,21 @@ from . import config as C, ingest, depth as profundidade, motion as M, transitio
 from .grade import Grade
 
 
+def _layout_inteligente(job, foto0, ctx, dur_foto, foco, mov, cam, cam_pad):
+    """Monta a abertura SEM textos (câmera real, no preset real), amostra quadros do trecho em que o gancho aparece e escolhe o layout."""
+    from . import posicao
+    num, path = foto0
+    img = ingest.carregar(path, min(ctx.max_side, 1600))
+    preset = M.escolher(0, *img.size, mov.get(str(num)))
+    d = max(dur_foto, C.ABERTURA_MIN_S)
+    dep = None
+    if cam.get(str(num), cam_pad) == "2.5d":
+        dep, _ = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{min(ctx.max_side, 1600)}")
+    probe = scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, None, None, "cobrir", dep, gancho=dict(linhas=["x"]))
+    frames = [probe.base_frame(t) for t in (0.8, 1.8, 2.8, 3.7)]
+    return posicao.escolher_layout(ctx, frames, job["gancho"], job.get("slug", ""))
+
+
 def montar_cenas(job, fotos, ctx, avisos_cam=None):
     avisos_cam = [] if avisos_cam is None else avisos_cam
     n = len(fotos)
@@ -30,6 +45,8 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
     enq_pad = job.get("enquadramento", "cobrir")
     titulo = job.get("titulo")
     tipo = (job.get("tipo") or "Casa"); bairro = job.get("bairro") or ""; cidade = job.get("cidade") or "Americana"
+    if job.get("layout") == "auto" and job.get("gancho") and fotos:        # posição estratégica: analisa a 1ª foto
+        job["layout_resolvido"], job["layout_custos"] = _layout_inteligente(job, fotos[0], ctx, dur_foto, foco, mov, cam, cam_pad)
     lay_nome, lay = layouts.escolher(job)
     lista = []
     for i, (num, path) in enumerate(fotos):
@@ -102,7 +119,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     starts, total = linha_do_tempo(cenas, tss)
     if total > 90:
         avisos.append(f"Vídeo com {total:.0f}s: acima de 90s a retenção costuma cair. Reduza duracoes ou o número de fotos.")
-    info = dict(status=status, avisos=avisos, layout=layouts.escolher(job)[0], fotos=len(fotos), cenas=len(cenas),
+    info = dict(status=status, avisos=avisos, layout=layouts.escolher(job)[0], layout_custos=job.get("layout_custos"), fotos=len(fotos), cenas=len(cenas),
                 duracao_s=round(total, 1), transicoes=trans)
     if dry:
         return info

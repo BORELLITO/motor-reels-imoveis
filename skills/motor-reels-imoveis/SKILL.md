@@ -20,7 +20,7 @@ Job completo de referência: `jobs/sobrado1_cheia.json` (2.5D, 5 s por cômodo, 
 2. Nome de cada cômodo por número de foto (ex.: 3 = Sala). Foto sem nome = sem etiqueta.
 3. Metragem e preço: SOMENTE se ele quiser mostrar (sem isso o gancho sai sem esses itens).
 4. Gancho: se não vier, o motor gera um (`motor/gancho.py`, só com dados do job); posso propor 2 frases e ele escolhe.
-5. Layout: `auto` (varia por vídeo) ou escolher: classico, direita, centro, editorial, espelho. Dentro do vídeo é TRAVADO.
+5. Layout: `auto` (analisa a 1ª foto e escolhe a posição estratégica do gancho; info.layout_custos mostra os custos) ou escolher: classico, direita, centro, editorial, espelho. Dentro do vídeo é TRAVADO.
 6. Público do CTA: comprador (padrão) ou proprietario.
 Autorização do proprietário (`autorizacao_proprietario: true`) é o portão: sem ela o motor bloqueia. O modelo nasce com `false`.
 Duração: `foto_s: "auto"` ajusta ao nº de fotos (máx. 5 s, mín. 3,5 s, uniforme). Cada render gera também `<slug>_capa.png` (+ `_capa_grade.png`).

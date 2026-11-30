@@ -14,8 +14,8 @@ ORDEM = ["classico", "direita", "centro", "editorial", "espelho"]
 
 def escolher(job):
     """job['layout']: nome | 'auto' (determinístico pelo slug) | ausente = 'classico' (compatível com vídeos já aprovados)."""
-    nome = job.get("layout", "classico")
-    if nome == "auto":
+    nome = job.get("layout_resolvido") or job.get("layout", "classico")
+    if nome == "auto":                               # (sem análise de foto disponível: determinístico pelo slug)
         nome = ORDEM[int(hashlib.md5(str(job.get("slug", "")).encode()).hexdigest(), 16) % len(ORDEM)]
     if nome not in LAYOUTS:
         nome = "classico"
