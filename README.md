@@ -6,7 +6,7 @@ Tudo em Python + ffmpeg. **Custo: zero** (sem API paga, sem IA generativa — s�
 
 ## Botão START (3 comandos)
 ```bash
-pip install pillow numpy            # 1x (ffmpeg precisa estar instalado)
+pip install -r requirements.txt     # 1x (ffmpeg precisa estar instalado)
 cp jobs/exemplo.json jobs/minha-casa.json   # edite tipo, bairro, dados, rótulos
 # coloque as fotos em fotos/minha-casa/  (1.jpg, 2.jpg, 3.jpg ...)
 python run.py jobs/minha-casa.json --previa   # prévia rápida 540x960

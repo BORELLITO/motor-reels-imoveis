@@ -26,7 +26,7 @@ CARD_S = 2.8
 FECHAMENTO_S = 3.8
 
 TRANSICOES = {
-    "dinamico": ["fade", "wipe", "zoomthru", "push", "iris", "slideup"],
+    "dinamico": ["fade", "wipe", "zoomthru", "whip", "iris", "slideup"],
     "suave": ["fade", "zoomthru"],
 }
 

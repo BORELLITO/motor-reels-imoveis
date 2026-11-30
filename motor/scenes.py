@@ -22,20 +22,29 @@ class FotoCena:
             self.bh = int(ctx.W * img.height / img.width)
         self.topo = G.scrim(ctx, 0, px(300), 0.55, topo=True)
         self.marca = G.texto(ctx, [C.MARCA_TOPO], "bold", 30, C.OFFWHITE, px(64), px(78), sombra=True)
+        d = dl = 0                              # deslocamentos de título/rótulo (modo painel)
         self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo or rotulo) else None
+        if modo == "painel":                    # texto fora da foto: título acima do painel, rótulo abaixo
+            topo_b = (ctx.H - self.bh) // 2
+            if titulo and topo_b >= px(420):
+                d = topo_b - px(40) - px(1310)
+            base_b = topo_b + self.bh
+            if rotulo and base_b + px(30) + px(84) <= px(1460):
+                dl = base_b + px(30) - px(1400)
+            self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo and d == 0) else None
         self.titulo = None
         if titulo:
             tipo, bairro, cidade = titulo
             self.titulo = [
-                G.tag(ctx, cidade.upper(), px(72), px(1000), size=30),
-                G.texto(ctx, [tipo], "black", 132, C.WHITE, px(72), px(1070), maxw=800),
-                G.texto(ctx, [bairro], "xbold", 64, C.AMBER, px(72), px(1230), maxw=800) if bairro else None,
+                G.tag(ctx, cidade.upper(), px(72), px(1000) + d, size=30),
+                G.texto(ctx, [tipo], "black", 132, C.WHITE, px(72), px(1070) + d, maxw=800),
+                G.texto(ctx, [bairro], "xbold", 64, C.AMBER, px(72), px(1230) + d, maxw=800) if bairro else None,
             ]
         self.rotulo = None
         if rotulo:
-            lab = G.texto(ctx, [rotulo.upper()], "xbold", 40, C.WHITE, px(110), px(1420), maxw=760)
-            self.rotulo = (G.caixa(ctx, px(64), px(1400), lab.im.width + px(80), px(84), (16, 34, 58, 205)), lab,
-                           G.caixa(ctx, px(80), px(1430), px(18), px(24), C.AMBER + (255,), raio=9))
+            lab = G.texto(ctx, [rotulo.upper()], "xbold", 40, C.WHITE, px(110), px(1420) + dl, maxw=760)
+            self.rotulo = (G.caixa(ctx, px(64), px(1400) + dl, lab.im.width + px(80), px(84), (16, 34, 58, 205)), lab,
+                           G.caixa(ctx, px(80), px(1430) + dl, px(18), px(24), C.AMBER + (255,), raio=9))
 
     def frame(self, t):
         ctx = self.ctx

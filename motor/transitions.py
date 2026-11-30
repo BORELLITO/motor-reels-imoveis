@@ -45,6 +45,19 @@ def push(a, b, p):
     return out
 
 
+def whip(a, b, p):
+    """Push horizontal com desfoque direcional (pico no meio) — movimento de câmera rápido."""
+    out = push(a, b, p)
+    k = int(56 * np.sin(np.pi * min(max(p, 0), 1)))
+    if k >= 3:
+        try:
+            import cv2
+            out = cv2.blur(out, (k, 1))
+        except ImportError:
+            pass
+    return out
+
+
 def slideup(a, b, p):
     h, w = a.shape[:2]; off = int(p * h)
     out = np.empty_like(a)
@@ -69,7 +82,7 @@ def dipwhite(a, b, p):
     return fade(a, w, p * 2) if p < .5 else fade(w, b, (p - .5) * 2)
 
 
-TRANSICOES = dict(fade=fade, wipe=wipe, push=push, slideup=slideup,
+TRANSICOES = dict(fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
                   zoomthru=zoomthru, iris=iris, dipwhite=dipwhite)
 
 

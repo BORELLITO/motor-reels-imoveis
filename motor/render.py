@@ -45,6 +45,8 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
     if bloqueios:
         return dict(status=status, bloqueios=bloqueios, avisos=avisos)
+    if len(fotos) > 10:
+        avisos.append(f"{len(fotos)} fotos: vídeo longo demais para Reels (retenção cai). Recomendo as 8–10 melhores.")
     cenas = montar_cenas(job, fotos, ctx)
     starts, total = linha_do_tempo(cenas)
     modo = C.TRANSICOES.get(job.get("transicoes", "dinamico"), C.TRANSICOES["dinamico"])
@@ -82,5 +84,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     else:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mudo), "-c", "copy", "-an",
                         "-movflags", "+faststart", str(saida)], check=True)
+    from . import legenda
+    saida.with_name(saida.stem + "_legenda.md").write_text(legenda.gerar(job), encoding="utf-8")
     info.update(saida=str(saida), frames=nf, render_s=round(time.time() - t0))
     return info
