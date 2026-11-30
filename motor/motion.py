@@ -51,9 +51,8 @@ def escolher(i, W, H, forcado=None):
     return ["zoom_in", "tilt_up", "zoom_out", "tilt_down"][i % 4]
 
 
-def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
-    """Recorta (com caixa fracionária) a janela animada e redimensiona para `size`."""
-    W, H = img.size
+def janela(preset, t01, W, H, foco=(0.5, 0.5), aspect=9 / 16):
+    """Janela de câmera (left, top, ww, wh) do preset no instante t01, em coordenadas da foto."""
     p = PRESETS[preset]
     e = ease(t01)
     ww0, wh0 = janela_base(W, H, aspect)
@@ -71,7 +70,14 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
         top = lerp(p["py"][0], p["py"][1], e) * (H - wh)
     left = min(max(left, 0), W - ww)
     top = min(max(top, 0), H - wh)
+    return left, top, ww, wh, z
+
+
+def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
+    """Recorta (com caixa fracionária) a janela animada e redimensiona para `size`."""
     from PIL import Image
+    W, H = img.size
+    left, top, ww, wh, _ = janela(preset, t01, W, H, foco, aspect)
     return img.resize(size, Image.LANCZOS, box=(left, top, left + ww, top + wh))
 
 
