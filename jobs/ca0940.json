@@ -41,7 +41,8 @@
     "destaque": "COM TODA SEGURANÇA E CONFORTO!",
     "detalhe": [
       "130 m² | Jardim Pacaembu - Americana/SP"
-    ]
+    ],
+    "preco": "R$ 630.000,00"
   },
   "legenda_gancho": "Vem conhecer esse imóvel e ver como é morar em condomínio fechado com toda segurança e conforto! 🏡",
   "publico": "comprador",
@@ -57,10 +58,11 @@
     "fixos": {},
     "laterais": {}
   },
-  "layout": "auto",
+  "layout": "espelho",
   "cta": "VENDER",
   "arroba": "@victorborelli.imoveis",
   "autorizacao_proprietario": true,
   "identificacao_log_confirmada": true,
-  "card": false
+  "card": false,
+  "preco": "R$ 630.000,00"
 }

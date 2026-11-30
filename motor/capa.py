@@ -108,7 +108,7 @@ def gerar(cena, ctx, saida_png, job=None):
     texto(tipo, "black", h1, C.WHITE, None, y)
     if kicker:                                           # condomínio acima do título, em âmbar discreto
         y -= 28 + 44
-        texto(kicker, "bold", 30, C.AMBER, None, y, trk=2.0)
+        texto(kicker, "bold", 30, C.WHITE, None, y, trk=2.0)
     base.alpha_composite(ov)
     saida_png = Path(saida_png)
     out = base.convert("RGB").resize((ctx.W, ctx.H), Image.LANCZOS)
