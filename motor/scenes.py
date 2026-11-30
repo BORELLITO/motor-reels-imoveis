@@ -95,7 +95,7 @@ def bloco(ctx, gancho, lay):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None, descricao=None):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None, descricao=None, integrada=False):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
         lay = layout or dict(h="left", hook="baixo", label="esq")
@@ -138,15 +138,32 @@ class FotoCena:
         if gancho:                              # gancho de abertura: cada elemento entra com efeito próprio
             self.gancho = bloco(ctx, gancho, lay)
         self.rotulo = None
-        if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
+        if rotulo and not integrada:            # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
             L = G.etiqueta(ctx, rotulo, 64, 1412 + 100)                      # posição TRAVADA no vídeo todo; o layout escolhe o lado
             if lay["label"] == "dir":
                 L.x = ctx.W - px(64) - L.im.width + 2
             elif lay["label"] == "centro":
                 L.x = (ctx.W - L.im.width) // 2
             self.rotulo = (L,)
-        self.desc = None                        # legenda do ambiente (título + detalhe), acima da etiqueta; mesmo lado/alinhamento do layout
-        if descricao:
+        self.desc = None                        # legenda do ambiente, parte da cena
+        if integrada and (descricao or rotulo) and not gancho:
+            import textwrap
+            tit, det = (list(descricao or []) + ["", ""])[:2]
+            x0 = ctx.W // 2; al = "center"
+            tl = textwrap.wrap(tit, 32) if tit else []; dl_ = textwrap.wrap(det, 44) if det else []
+            hk, ht, hd = int(px(24) * 1.2), int(px(44) * 1.14), int(px(30) * 1.22)
+            tot = (hk + px(12) if rotulo else 0) + len(tl) * ht + (px(12) + len(dl_) * hd if dl_ else 0)
+            y = px(1500) - tot
+            blocos = []
+            if rotulo:
+                blocos.append(G.texto(ctx, [str(rotulo).upper()], "bold", 24, C.OFFWHITE, x0, y, align=al, maxw=936, sombra="suave", trk=3.0)); y += hk + px(12)
+            if tl:
+                blocos.append(G.texto(ctx, tl, "xbold", 44, C.WHITE, x0, y, align=al, gap=1.14, maxw=936, sombra="suave")); y += len(tl) * ht + px(12)
+            if dl_:
+                blocos.append(G.texto(ctx, dl_, "bold", 30, C.WHITE, x0, y, align=al, gap=1.22, maxw=936, sombra="suave"))
+            self.desc = blocos
+            self.desc_fundo = G.scrim(ctx, int(ctx.H * 0.58), ctx.H, 0.78)
+        elif descricao:
             import textwrap
             tit, det = (list(descricao) + [""])[:2]
             al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
@@ -199,7 +216,7 @@ class FotoCena:
             out = _a_out(t, self.dur, 0.5)
             self.desc_fundo.blit(base, min(_a_in(t, 0.5, 0.6), out) * 0.9)
             for k, L in enumerate(self.desc):
-                p = G.out_cubic(_a_in(t, 0.9 + 0.25 * k, 0.6))
+                p = G.out_cubic(_a_in(t, 0.7 + 0.25 * k, 0.6))
                 if p > 0:
                     L.blit(base, p * out, int((1 - p) * ctx.px(12)))
         if self.rotulo:

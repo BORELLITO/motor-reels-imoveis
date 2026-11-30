@@ -86,12 +86,24 @@
   "card": false,
   "preco": "R$ 630.000,00",
   "duracoes": {
-    "9": 7.0,
-    "12": 7.0,
-    "4": 6.0,
-    "5": 6.0,
-    "10": 6.0,
-    "11": 6.0
+    "2": 5.6,
+    "3": 5.6,
+    "4": 6.4,
+    "5": 6.4,
+    "6": 5.6,
+    "7": 5.6,
+    "8": 5.6,
+    "9": 7.4,
+    "10": 6.4,
+    "11": 6.4,
+    "12": 7.4,
+    "13": 5.6,
+    "14": 5.6,
+    "15": 5.6,
+    "16": 5.6,
+    "17": 5.6,
+    "18": 5.6,
+    "19": 5.6
   },
   "transicoes_fixas": {
     "1": [
@@ -170,39 +182,39 @@
   "descricoes": {
     "2": [
       "Quem cozinha continua na conversa",
-      "Sala e cozinha integradas. Ninguém fica isolado."
+      "Sala e cozinha integradas."
     ],
     "3": [
       "A manhã começa clara",
-      "A janela traz a luz do dia para dentro da sala."
+      "A janela enche a sala de luz."
     ],
     "4": [
       "Cada coisa no seu lugar",
-      "Armários planejados. Cozinha organizada desde o primeiro dia."
+      "Armários planejados, cozinha organizada."
     ],
     "5": [
-      "O café, a conversa, o lanche rápido",
+      "Café, conversa e lanche rápido",
       "Tudo acontece nessa bancada."
     ],
     "6": [
       "A casa não termina na sala",
-      "A porta de vidro leva direto para a área externa."
+      "A porta de vidro leva para fora."
     ],
     "7": [
       "Domingo tem endereço",
-      "Churrasqueira pronta e um espaço só da família."
+      "Churrasqueira pronta, só para a família."
     ],
     "8": [
       "Chama o pessoal",
-      "Espaço para reunir os amigos com calma."
+      "Espaço para receber com calma."
     ],
     "9": [
-      "O banheiro que a visita vai notar",
+      "O banheiro que a visita nota",
       "Revestimento marmorizado e box de vidro."
     ],
     "10": [
       "Fim de dia, porta fechada",
-      "Armário planejado e luz natural na suíte."
+      "Armário planejado e luz natural."
     ],
     "11": [
       "Descansar sem pressa",
@@ -218,7 +230,7 @@
     ],
     "15": [
       "Escritório de casa?",
-      "Quarto pequeno que também serve de home office."
+      "Pequeno, serve até de home office."
     ],
     "16": [
       "O dia a dia resolvido",
@@ -226,15 +238,15 @@
     ],
     "17": [
       "Criança solta, você tranquilo",
-      "Playground dentro do condomínio fechado."
+      "Playground no condomínio fechado."
     ],
     "18": [
       "Um segundo ponto de encontro",
-      "Quiosque com churrasqueira para os eventos maiores."
+      "Quiosque com churrasqueira."
     ],
     "19": [
       "Fim de semana de vôlei",
-      "Quadra de areia dentro do condomínio."
+      "Quadra de areia no condomínio."
     ]
   },
   "resumo": {
@@ -258,5 +270,6 @@
       ]
     ],
     "rodape": "Condomínio fechado · R$ 630.000,00"
-  }
+  },
+  "legendas_integradas": true
 }
