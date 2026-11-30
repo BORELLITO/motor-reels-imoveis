@@ -55,7 +55,27 @@
   "transicoes": "cinematografico",
   "movimentos_auto": {
     "seed": 7,
-    "fixos": {},
+    "fixos": {
+      "1": "push_in",
+      "2": "push_in",
+      "3": "pull_out",
+      "4": "push_in",
+      "5": "pull_out",
+      "6": "push_in",
+      "7": "pull_out",
+      "8": "push_in",
+      "9": "pull_out",
+      "10": "push_in",
+      "11": "pull_out",
+      "12": "push_in",
+      "13": "pull_out",
+      "14": "push_in",
+      "15": "pull_out",
+      "16": "push_in",
+      "17": "push_in",
+      "18": "pull_out",
+      "19": "push_in"
+    },
     "laterais": {}
   },
   "layout": "espelho",
