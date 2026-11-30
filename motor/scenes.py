@@ -13,8 +13,9 @@ def _a_out(t, dur, d=0.4):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
+        self.inverso, self.lateral = inverso, lateral
         self.depth = depth
         self.img_np = np.asarray(img) if depth is not None else None
         self.size = (ctx.W, ctx.H)
@@ -32,7 +33,9 @@ class FotoCena:
             if titulo and topo_b >= px(420):
                 d = topo_b - px(40) - px(1310)
             base_b = topo_b + self.bh
-            if rotulo and base_b + px(30) + px(84) <= px(1460):
+            if rotulo and topo_b >= px(200):          # rótulo na faixa de cima, colado na foto (rodapé fica livre p/ legenda do Instagram)
+                dl = topo_b - px(84) - px(18) - px(1400)
+            elif rotulo and base_b + px(30) + px(84) <= px(1460):
                 dl = base_b + px(30) - px(1400)
             self.fundo = G.scrim(ctx, int(ctx.H * 0.42), ctx.H, 0.82) if (titulo and d == 0) else None
         self.titulo = None
@@ -53,7 +56,12 @@ class FotoCena:
         ctx = self.ctx
         if self.modo == "painel":
             base = self.bg.copy()
-            fg = M.quadro(self.img, "zoom_leve", t / self.dur, (ctx.W, self.bh), aspect=self.img.width / self.img.height)
+            if self.depth is not None:            # painel + 2.5D: foto inteira com paralaxe sutil
+                fg = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, (ctx.W, self.bh),
+                                                       lateral=self.lateral, zoom=0.06, inverso=self.inverso))
+            else:
+                fg = M.quadro(self.img, "painel_out" if self.inverso else "painel_in", t / self.dur, (ctx.W, self.bh),
+                              aspect=self.img.width / self.img.height)
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
         elif self.depth is not None:               # câmera 2.5D (paralaxe por profundidade)
             base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco))
@@ -120,19 +128,29 @@ class CardCena:
 
 
 class FechamentoCena:
-    """CTA de captação + assinatura (Victor Borelli, captador) + logo LOG + @."""
-    def __init__(self, ctx, cta="VENDER", handle=C.HANDLE, dur=C.FECHAMENTO_S):
+    """Fechamento: chamada + assinatura (Victor Borelli, captador imobiliário) + logo LOG + @.
+    modo "comprador" (padrão p/ vídeo de casa): 'Gostou da casa? Me chama no direct que eu te direciono para um consultor.'
+    modo "proprietario": 'Tem casa pra vender? Me manda VENDER no direct.'"""
+    def __init__(self, ctx, cta="VENDER", handle=C.HANDLE, dur=C.FECHAMENTO_S, publico="comprador"):
         self.ctx, self.dur = ctx, dur
         self.bg = G.fundo_navy(ctx)
         px, cx = ctx.px, ctx.W // 2
         logo = G.logo(ctx, 420)
         lay = Image.new("RGBA", (ctx.W, ctx.H), (0, 0, 0, 0)); lay.paste(logo, (cx - logo.width // 2, px(1250)), logo)
+        if publico == "proprietario":
+            titulo, chamada, apoio = ["Tem casa pra", "vender?"], f"Me manda {cta} no direct", None
+        else:
+            titulo, chamada, apoio = ["Gostou", "da casa?"], "Me chama no direct", ["Eu te direciono para", "um consultor da LOG."]
         self.el = [
-            (G.texto(ctx, ["Tem casa pra", "vender?"], "black", 104, C.WHITE, cx, px(430), "center", sombra=False), 0.05),
-            (G.tag(ctx, f"Me manda {cta} no direct", cx, px(760), size=38, align="center"), 0.45),
-            (G.texto(ctx, ["Victor Borelli"], "black", 76, C.WHITE, cx, px(960), "center", sombra=False), 0.95),
-            (G.texto(ctx, ["Captador de imóveis"], "semi", 40, C.AMBER, cx, px(1052), "center", sombra=False), 1.1),
-            (G.texto(ctx, [C.REGIAO], "reg", 32, C.OFFWHITE, cx, px(1118), "center", sombra=False, maxw=900), 1.25),
+            (G.texto(ctx, titulo, "black", 104, C.WHITE, cx, px(400), "center", sombra=False), 0.05),
+            (G.tag(ctx, chamada, cx, px(700), size=38, align="center"), 0.45),
+        ]
+        if apoio:
+            self.el.append((G.texto(ctx, apoio, "reg", 36, C.OFFWHITE, cx, px(800), "center", sombra=False, maxw=900), 0.7))
+        self.el += [
+            (G.texto(ctx, ["Victor Borelli"], "black", 76, C.WHITE, cx, px(985), "center", sombra=False), 0.95),
+            (G.texto(ctx, ["Captador imobiliário"], "semi", 40, C.AMBER, cx, px(1077), "center", sombra=False), 1.1),
+            (G.texto(ctx, [C.REGIAO], "reg", 32, C.OFFWHITE, cx, px(1143), "center", sombra=False, maxw=900), 1.25),
             (G._crop(lay), 1.4),
             (G.texto(ctx, [handle], "semi", 36, C.OFFWHITE, cx, px(1560), "center", sombra=False), 1.6),
         ]

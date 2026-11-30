@@ -6,12 +6,14 @@ AMP_LATERAL = 0.026     # fração da largura da janela (limite seguro p/ não d
 AMP_DOLLY = 0.055
 
 
-def quadro25(img_np, depth, t01, size, foco=(0.5, 0.5), lateral=1.0):
+def quadro25(img_np, depth, t01, size, foco=(0.5, 0.5), lateral=1.0, zoom=0.12, inverso=False):
     import cv2
     H, W = img_np.shape[:2]
     e = ease(t01)
-    ww0, wh0 = janela_base(W, H)
-    z = 1 + 0.12 * e
+    if inverso:
+        e = 1 - e
+    ww0, wh0 = janela_base(W, H, size[0] / size[1])
+    z = 1 + zoom * e
     ww, wh = ww0 / z, wh0 / z
     left = min(max(foco[0] * W - ww / 2, 0), W - ww)
     top = min(max(foco[1] * H - wh / 2, 0), H - wh)

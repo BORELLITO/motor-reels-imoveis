@@ -14,7 +14,8 @@ def gerar(job):
     local = f"{tipo} em {bairro}, {cidade}" if bairro else f"{tipo} em {cidade}"
     tags = "#americanasp #santabarbaradoeste #novaodessa #imoveis #casaavenda"
     corpo = [f"{local} 🏡"] + ([linha] if linha else []) + [
-        "", "Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.",
+        "", ("Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.") if job.get("publico") == "proprietario"
+        else "Gostou da casa? Me chama no direct que eu te direciono para um consultor da LOG.",
         "", "Captação: Victor Borelli · LOG Consultoria Imobiliária",
         "", tags]
     return "\n".join(corpo)

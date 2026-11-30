@@ -9,7 +9,10 @@ from .grade import Grade
 def montar_cenas(job, fotos, ctx, avisos_cam=None):
     avisos_cam = [] if avisos_cam is None else avisos_cam
     n = len(fotos)
-    dur_foto = C.FOTO_S if n * C.FOTO_S <= C.TETO_FOTOS_S else max(C.FOTO_MIN_S, C.TETO_FOTOS_S / n)
+    if job.get("foto_s"):                           # duração fixa por foto (vídeo de casa completa, mais lento)
+        dur_foto = float(job["foto_s"])
+    else:
+        dur_foto = C.FOTO_S if n * C.FOTO_S <= C.TETO_FOTOS_S else max(C.FOTO_MIN_S, C.TETO_FOTOS_S / n)
     rot = {str(k): v for k, v in (job.get("rotulos") or {}).items()}
     foco = {str(k): v for k, v in (job.get("foco") or {}).items()}
     mov = {str(k): v for k, v in (job.get("movimentos") or {}).items()}
@@ -29,13 +32,14 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
         if modo == "auto":
             modo = "painel" if img.width / img.height >= 1.2 else "cobrir"
         dep = None
-        if cam.get(str(num), cam_pad) == "2.5d" and modo != "painel":
+        if cam.get(str(num), cam_pad) == "2.5d":
             dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
             avisos_cam.append(origem)
-        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep))
+        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep,
+                                    inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0))
     if job.get("dados") or job.get("diferenciais"):
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
-    lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE)))
+    lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE), publico=job.get("publico", "comprador")))
     return lista
 
 
@@ -47,22 +51,23 @@ def linha_do_tempo(cenas):
 
 
 def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
+    C.TRANSICAO_S = float(job.get("transicao_s", 0.5))   # transição mais longa = mais cinematográfica
     status, bloqueios, avisos = compliance.checar(job)
     fotos, av2 = ingest.listar(pasta_fotos)
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
     if bloqueios:
         return dict(status=status, bloqueios=bloqueios, avisos=avisos)
-    if len(fotos) > 10:
-        avisos.append(f"{len(fotos)} fotos: vídeo longo demais para Reels (retenção cai). Recomendo as 8–10 melhores.")
     origens = []
     cenas = montar_cenas(job, fotos, ctx, origens)
     if "heuristica" in origens:
         avisos.append("Câmera 2.5D SEM modelo de profundidade (heurística, qualidade menor). Coloque models/depth_anything_v2_small.onnx para o modo real.")
     starts, total = linha_do_tempo(cenas)
+    if total > 90:
+        avisos.append(f"Vídeo com {total:.0f}s: acima de 90s não cabe como Reel. Reduza foto_s ou o número de fotos.")
     modo = C.TRANSICOES.get(job.get("transicoes", "dinamico"), C.TRANSICOES["dinamico"])
     trans = [modo[k % len(modo)] for k in range(len(cenas) - 1)]
     if len(cenas) > 1:
-        trans[-1] = "wipe"                       # entrada limpa no fechamento
+        trans[-1] = "fade" if job.get("transicoes") == "cinema" else "wipe"   # entrada limpa no fechamento
     info = dict(status=status, avisos=avisos, fotos=len(fotos), cenas=len(cenas),
                 duracao_s=round(total, 1), transicoes=trans)
     if dry:
@@ -70,10 +75,12 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     saida = Path(saida); saida.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
     mudo, wav = tmp / "mudo.mp4", tmp / "audio.m4a"
-    grade = Grade(ctx)
+    grade = (lambda a: a) if job.get("acabamento", "fiel") == "fiel" else Grade(ctx)   # "fiel" = sem contraste/vinheta/grão (cores originais)
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{ctx.W}x{ctx.H}", "-r", str(ctx.fps), "-i", "-", "-c:v", "libx264",
-                            "-preset", ctx.preset, "-crf", str(ctx.crf), "-pix_fmt", "yuv420p", str(mudo)],
+                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                            "-preset", ctx.preset, "-crf", str(ctx.crf), "-profile:v", "high",
+                            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(mudo)],
                            stdin=subprocess.PIPE)
     t0 = time.time(); nf = int(round(total * ctx.fps))
     for f in range(nf):

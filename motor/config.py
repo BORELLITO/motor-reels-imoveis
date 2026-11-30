@@ -28,6 +28,7 @@ FECHAMENTO_S = 3.8
 TRANSICOES = {
     "dinamico": ["fade", "wipe", "zoomthru", "whip", "iris", "slideup"],
     "suave": ["fade", "zoomthru"],
+    "cinema": ["fade", "fade", "zoomthru"],     # dissolvências longas, com um avanço de câmera de vez em quando
 }
 
 # Identidade fixa
@@ -43,9 +44,9 @@ class Ctx:
     W: int = 1080
     H: int = 1920
     fps: int = 30
-    crf: int = 20
-    preset: str = "veryfast"
-    max_side: int = 2600
+    crf: int = 15
+    preset: str = "medium"
+    max_side: int = 4000
 
     @property
     def S(self):
@@ -60,4 +61,4 @@ def ctx_full():
 
 
 def ctx_previa():
-    return Ctx(W=540, H=960, fps=24, crf=26, preset="ultrafast", max_side=1400)
+    return Ctx(W=720, H=1280, fps=30, crf=23, preset="veryfast", max_side=2000)

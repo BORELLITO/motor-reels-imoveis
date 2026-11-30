@@ -6,6 +6,8 @@ PRESETS = {
     "zoom_in":  dict(z=(1.00, 1.20), kind="zoom"),
     "zoom_out": dict(z=(1.20, 1.00), kind="zoom"),
     "zoom_leve": dict(z=(1.00, 1.07), kind="zoom"),
+    "painel_in":  dict(z=(1.00, 1.08), kind="zoom"),
+    "painel_out": dict(z=(1.08, 1.00), kind="zoom"),
     "pan_lr":   dict(z=(1.10, 1.10), kind="pan", px=(0.10, 0.90)),
     "pan_rl":   dict(z=(1.10, 1.10), kind="pan", px=(0.90, 0.10)),
     "tilt_up":  dict(z=(1.10, 1.10), kind="tilt", py=(0.85, 0.15)),
@@ -15,7 +17,8 @@ PRESETS = {
 
 def ease(t):
     t = min(1.0, max(0.0, t))
-    return 0.5 - 0.5 * math.cos(math.pi * t)       # senoidal, partida/chegada suaves
+    suave = 0.5 - 0.5 * math.cos(math.pi * t)
+    return 0.35 * suave + 0.65 * t                 # quase linear: movimento contínuo e fluido entre as fotos
 
 
 def lerp(a, b, t):
@@ -55,4 +58,4 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
     left = min(max(left, 0), W - ww)
     top = min(max(top, 0), H - wh)
     from PIL import Image
-    return img.resize(size, Image.BICUBIC, box=(left, top, left + ww, top + wh))
+    return img.resize(size, Image.LANCZOS, box=(left, top, left + ww, top + wh))
