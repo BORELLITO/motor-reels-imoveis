@@ -16,6 +16,5 @@ def gerar(job):
     corpo = [f"{local} 🏡"] + ([linha] if linha else []) + [
         "", "Tem casa pra vender? Me manda " + job.get("cta", "VENDER") + " no direct.",
         "", "Captação: Victor Borelli · LOG Consultoria Imobiliária",
-        "", tags, "",
-        "[CONFIRMAR COM A LOG antes de postar: identificação/CRECI exigida no anúncio]"]
+        "", tags]
     return "\n".join(corpo)

@@ -5,7 +5,7 @@ PADROES_PROIBIDOS = [
     (r"\b(rua|av\.?|avenida|travessa|alameda|rodovia|estrada)\b", "endereço (rua/avenida)"),
     (r"\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}", "telefone"),
     (r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", "CPF"),
-    (r"\bcreci\s*[:\-]?\s*\d+", "CRECI digitado (usar só se a LOG definir)"),
+    (r"\bcreci\s*[:\-]?\s*\d+", "CRECI digitado (Victor é captador: não exibir CRECI)"),
 ]
 
 
@@ -28,8 +28,9 @@ def checar(job):
         for pad, nome in PADROES_PROIBIDOS:
             if re.search(pad, txt, re.I):
                 bloqueios.append(f"{campo}: contém {nome}")
-    if not job.get("identificacao_log_confirmada"):
-        avisos.append("Confirmar com a LOG a identificação exigida no anúncio (nome/CRECI do responsável) antes de postar.")
+    # LOG já confirmou (30/11/2026): Victor é captador, não exibe CRECI; só encaminha ao corretor.
+    if job.get("identificacao_log_confirmada") is False:
+        avisos.append("Job marcou identificação da LOG como NÃO confirmada: alinhar com a LOG antes de postar.")
     for k in ("tipo", "bairro"):
         if not job.get(k):
             avisos.append(f"Campo '{k}' vazio: o título ficará genérico.")

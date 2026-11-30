@@ -87,7 +87,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
         enc.stdin.write(grade(a).tobytes())
     enc.stdin.close(); enc.wait()
     if musica:                                   # padrão: SEM música (Victor coloca no Instagram)
-        audio.preparar(total, wav, None if musica == "padrao" else musica)
+        audio.preparar(total, wav, musica)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mudo), "-i", str(wav), "-map", "0:v",
                         "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
                         str(saida)], check=True)

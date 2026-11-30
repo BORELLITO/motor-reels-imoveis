@@ -8,7 +8,7 @@ from motor import config as C, render
 
 ap = argparse.ArgumentParser()
 ap.add_argument("job"); ap.add_argument("--fotos"); ap.add_argument("--saida")
-ap.add_argument("--musica", nargs="?", const="padrao", help="sem a flag = vídeo mudo; --musica = trilha bossa; --musica arq.mp3"); ap.add_argument("--previa", action="store_true"); ap.add_argument("--dry", action="store_true")
+ap.add_argument("--musica", metavar="ARQ", help="sem a flag = vídeo mudo (padrão); --musica arq.mp3 = trilha própria"); ap.add_argument("--previa", action="store_true"); ap.add_argument("--dry", action="store_true")
 a = ap.parse_args()
 job = json.loads(Path(a.job).read_text(encoding="utf-8"))
 slug = job.get("slug", Path(a.job).stem)

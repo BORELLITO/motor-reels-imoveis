@@ -35,7 +35,6 @@ MARCA_TOPO = "VICTOR BORELLI · CAPTADOR"
 REGIAO = "Americana · Santa Bárbara · Nova Odessa"
 HANDLE = "@victorborelli.imoveis"
 LOGO = ASSETS / "log_logo.png"
-MUSICA_PADRAO = ASSETS / "trilha_bossa.m4a"
 
 
 @dataclass

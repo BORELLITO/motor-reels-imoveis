@@ -21,7 +21,7 @@ python run.py jobs/minha-casa.json --dry      # só plano + compliance (não ren
 **Só aparece no vídeo o que estiver no job** — nada é inventado.
 
 ## Áudio
-Padrão: **vídeo mudo** (a música entra no Instagram). `--musica` = trilha bossa opcional; `--musica arq.mp3` = outra.
+Padrão: **vídeo mudo** (a música entra no Instagram). `--musica arq.mp3` = trilha opcional própria.
 
 ## Enquadramento (9:16 sem inventar nada)
 `"enquadramento"`: `cobrir` (padrão, corta e faz pan) | `painel` (foto INTEIRA sobre fundo desfocado dela mesma) | `auto` (paisagem→painel, retrato→cobrir). Por foto: `"enquadramentos": {"3": "painel"}`. Fotos HEIC (iPhone) aceitas.
