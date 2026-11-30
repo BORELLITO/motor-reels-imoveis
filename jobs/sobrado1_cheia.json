@@ -57,29 +57,10 @@
   ]
  },
  "movimentos": {
-  "1": "push_in",
-  "2": "push_in",
-  "3": "pan_lr_amplo",
-  "4": "pan_rl_amplo",
-  "5": "pan_lr_push",
-  "6": "diag_dir_esq",
-  "7": "revela_baixo",
-  "8": "pan_rl_amplo",
-  "9": "painel_in",
-  "10": "pan_lr_amplo",
-  "11": "pan_rl_push",
-  "12": "push_in",
-  "13": "pan_lr_amplo",
-  "14": "pan_lr_amplo",
-  "15": "painel_out",
-  "16": "pan_lr_amplo",
-  "17": "pan_lr_amplo",
-  "18": "pan_lr_push",
-  "19": "painel_in",
-  "20": "painel_out"
+  "17": "pan_lr_amplo"
  },
  "publico": "comprador",
- "transicoes": "editorial",
+ "transicoes": "premium",
  "enquadramento": "cobrir",
  "camera": "normal",
  "acabamento": "suave",
@@ -103,5 +84,20 @@
   "15": "painel",
   "19": "painel",
   "20": "painel"
+ },
+ "movimentos_auto": {
+  "seed": 11,
+  "fixos": {
+   "17": "pan_lr_amplo",
+   "9": "painel_in",
+   "15": "painel_out",
+   "19": "painel_in",
+   "20": "painel_out"
+  },
+  "laterais": {
+   "14": "lr",
+   "16": "lr",
+   "18": "lr"
+  }
  }
 }

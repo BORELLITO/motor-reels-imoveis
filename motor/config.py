@@ -30,6 +30,8 @@ ABERTURA_MIN_S = 8.0       # duração mínima da 1ª cena quando há gancho (te
 TRANS_EDITORIAL = [("fade", 0.5), ("corte", 0.0), ("fade", 0.5), ("fade", 0.45), ("corte", 0.0),
                    ("push", 0.7), ("fade", 0.5), ("fade", 0.45), ("corte", 0.0), ("fade", 0.5)]   # nunca >2 iguais seguidas
 
+TRANS_PREMIUM = [("fade", 0.7), ("fade", 0.6), ("push", 0.8), ("fade", 0.7), ("fade", 0.65), ("push", 0.8)]   # dissolvências longas + deslize raro
+
 TRANSICOES = {
     "dinamico": ["fade", "wipe", "zoomthru", "whip", "iris", "slideup"],
     "suave": ["fade", "zoomthru"],

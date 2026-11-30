@@ -18,6 +18,10 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
     rot = {str(k): v for k, v in (job.get("rotulos") or {}).items()}
     foco = {str(k): v for k, v in (job.get("foco") or {}).items()}
     mov = {str(k): v for k, v in (job.get("movimentos") or {}).items()}
+    auto = job.get("movimentos_auto")                  # sorteio determinístico (seed) de câmera por foto; "fixos" = preset travado
+    if auto:
+        mov = {**M.sortear([n for n, _ in fotos], int(auto.get("seed", 1)), {str(k): v for k, v in (auto.get("fixos") or {}).items()},
+                           {str(k): v for k, v in (auto.get("laterais") or {}).items()}), **mov}
     cam = {str(k): v for k, v in (job.get("cameras") or {}).items()}
     cam_pad = job.get("camera", "normal")
     enq = {str(k): v for k, v in (job.get("enquadramentos") or {}).items()}
@@ -51,8 +55,8 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
 def plano_transicoes(job, n_cenas, ctx):
     """Retorna [(nome, duração_s)] para cada junção. 'editorial' = discreto e variado (corte, dissolução, direcional)."""
     nome = job.get("transicoes", "dinamico")
-    if nome == "editorial":
-        ciclo = C.TRANS_EDITORIAL
+    if nome in ("editorial", "premium"):
+        ciclo = C.TRANS_PREMIUM if nome == "premium" else C.TRANS_EDITORIAL
         plano = [ciclo[k % len(ciclo)] for k in range(n_cenas - 1)]
         if plano:
             plano[-1] = ("fade", 0.9)            # entrada no fechamento: fade com justificativa narrativa

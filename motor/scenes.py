@@ -17,6 +17,8 @@ class FotoCena:
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
         self.depth = depth
+        # ressample estável: foto ampliada 2x (Lanczos) uma única vez → câmera sub-pixel sem cintilação nos pisos/azulejos
+        self.img_hi = img.resize((img.width * 2, img.height * 2), Image.LANCZOS) if img.width < 2200 else img
         self.img_np = np.asarray(img) if depth is not None else None
         self.size = (ctx.W, ctx.H)
         px = ctx.px
@@ -74,14 +76,14 @@ class FotoCena:
                 fg = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, (ctx.W, self.bh),
                                                        lateral=self.lateral, zoom=0.06, inverso=self.inverso))
             else:
-                fg = M.quadro(self.img, "painel_out" if self.inverso else "painel_in", t / self.dur, (ctx.W, self.bh),
+                fg = M.quadro(self.img_hi, "painel_out" if self.inverso else "painel_in", t / self.dur, (ctx.W, self.bh),
                               aspect=self.img.width / self.img.height)
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
         elif self.depth is not None:               # câmera 2.5D (paralaxe por profundidade)
             base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco,
                                                      lateral=self.lateral, zoom=0.07, inverso=self.inverso))
         else:
-            base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
+            base = M.quadro(self.img_hi, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:
             self.fundo.blit(base, min(_a_in(t, 0.0, 0.6), _a_out(t, self.dur, 0.6)) if self.gancho else 1.0)
         self.topo.blit(base, 1.0)

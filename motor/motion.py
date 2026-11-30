@@ -73,3 +73,28 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
     top = min(max(top, 0), H - wh)
     from PIL import Image
     return img.resize(size, Image.LANCZOS, box=(left, top, left + ww, top + wh))
+
+
+_POOL = ["pan_lr_amplo", "pan_rl_amplo", "pan_lr_push", "pan_rl_push", "diag_dir_esq", "diag_esq_dir",
+         "push_in", "pull_out", "pan_lr_amplo", "pan_rl_amplo"]
+_DIR = {"pan_lr_amplo": 1, "pan_lr_push": 1, "diag_esq_dir": 1, "pan_rl_amplo": -1, "pan_rl_push": -1, "diag_dir_esq": -1}
+
+
+def sortear(nums, seed, fixos=None, laterais=None):
+    """Sorteia (seed fixa → resultado reproduzível) o movimento de cada foto, lento e variado:
+    nunca repete o mesmo preset em seguida, nunca >2 panorâmicas seguidas na mesma direção.
+    `fixos`: foto→preset travado; `laterais`: foto→'lr'|'rl' (força varredura horizontal naquele sentido)."""
+    import random
+    rnd = random.Random(seed); fixos = fixos or {}; laterais = laterais or {}
+    out, ult, dirs = {}, None, []
+    for n in nums:
+        k = str(n)
+        if k in fixos:
+            out[k] = fixos[k]
+        elif k in laterais:
+            out[k] = "pan_lr_amplo" if laterais[k] == "lr" else "pan_rl_amplo"
+        else:
+            cand = [p for p in _POOL if p != ult and not (len(dirs) >= 2 and dirs[-1] == dirs[-2] == _DIR.get(p, 0) != 0)]
+            out[k] = rnd.choice(cand)
+        ult = out[k]; dirs.append(_DIR.get(ult, 0))
+    return out
