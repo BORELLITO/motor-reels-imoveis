@@ -3,7 +3,7 @@ from motor import render as R, config as C
 vid=sys.argv[1]
 j=json.load(open('jobs/sobrado1_cheia.json'))
 plano=R.plano_transicoes(j,21,C.ctx_full())
-du=j["duracoes"]; d=[du[str(i)] for i in range(1,21)]; d[0]=max(d[0],8.0); d.append(6.0)
+du=j["duracoes"]; d=[du[str(i)] for i in range(1,21)]; d[0]=max(d[0],5.0); d.append(6.0)
 st=[];t=0
 for k,x in enumerate(d):
     st.append(t); t+=x-(plano[k][1] if k<len(plano) else 0)

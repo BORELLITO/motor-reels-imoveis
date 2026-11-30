@@ -59,13 +59,13 @@ class FotoCena:
                 E.append((G.texto(ctx, [ln], "xbold", 58, C.OFFWHITE, x0, y + k * hl, maxw=936), "fade", 0.35 + 0.25 * k, 0.9))
             y += hl * len(linhas) + px(30)
             if gancho.get("destaque"):
-                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, maxw=936), "fade", 1.35, 0.9)); y += px(40) * 1.25 + px(30)
+                E.append((G.texto(ctx, [gancho["destaque"]], "bold", 40, C.AMBER, x0, y, maxw=936), "fade", 1.1, 0.8)); y += px(40) * 1.25 + px(30)
             if gancho.get("detalhe"):
-                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, maxw=936), "fade", 2.1, 0.9)); y += px(36) * 1.25 + px(26)
+                E.append((G.texto(ctx, [gancho["detalhe"]], "semi", 36, C.OFFWHITE, x0, y, maxw=936), "fade", 1.65, 0.8)); y += px(36) * 1.25 + px(26)
             if gancho.get("preco"):
                 pr = G.texto(ctx, [gancho["preco"]], "xbold", 64, C.WHITE, x0, int(y), maxw=936)
-                E.append((pr, "fade", 2.75, 1.0))
-                E.append((G.caixa(ctx, x0, int(y) + pr.im.height + px(8), pr.im.width, px(4), C.AMBER + (255,), raio=2), "linha", 3.35, 0.8))
+                E.append((pr, "fade", 2.2, 0.9))
+                E.append((G.caixa(ctx, x0, int(y) + pr.im.height + px(8), pr.im.width, px(4), C.AMBER + (255,), raio=2), "linha", 2.85, 0.7))
             self.gancho = E
         self.rotulo = None
         if rotulo:                              # etiqueta compacta: carvão translúcido, texto off-white, indicador circular
@@ -88,7 +88,7 @@ class FotoCena:
         if self.fundo:
             self.fundo.blit(base, min(_a_in(t, 0.0, 0.6), _a_out(t, self.dur, 0.6)) if self.gancho else 1.0)
         self.topo.blit(base, 1.0)
-        self.marca.blit(base, 0.75)
+        self.marca.blit(base, 0.65)
         if self.gancho:
             out = _a_out(t, self.dur, 0.6)
             for L, kind, t0, d in self.gancho:
