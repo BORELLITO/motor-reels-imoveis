@@ -108,6 +108,10 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     job = gancho_mod.completar(job)              # gancho padrão com dados do job (se faltar); passa pelo compliance abaixo
     status, bloqueios, avisos = compliance.checar(job)
     fotos, av2 = ingest.listar(pasta_fotos)
+    exc = {int(x) for x in (job.get("excluir") or [])}              # fotos que ficam de fora do vídeo (ex.: ângulo repetido do mesmo cômodo)
+    if exc:
+        fotos = [(n, p) for n, p in fotos if n not in exc]
+        av2 = [a for a in av2 if not a.startswith("Faltam números")]
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
     if bloqueios:
         return dict(status=status, bloqueios=bloqueios, avisos=avisos)
@@ -132,7 +136,7 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     tmp = Path(tempfile.mkdtemp())
     mudo, wav = tmp / "mudo.mp4", tmp / "audio.m4a"
     ac = job.get("acabamento", "fiel")           # fiel = pixels originais | suave = S-curve mínima, sem vinheta/grão | filme = look antigo
-    grade = (lambda a: a) if ac == "fiel" else (Grade(ctx, grao=0.0, vinheta=0.0, contraste=0.03) if ac == "suave" else Grade(ctx))
+    grade = (lambda a: a) if ac == "fiel" else (Grade(ctx, grao=0.0, vinheta=0.0, contraste=0.03) if ac == "suave" else Grade(ctx, grao=0.8, vinheta=0.15, contraste=0.05, bloom=0.16) if ac == "cinema" else Grade(ctx))
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{ctx.W}x{ctx.H}", "-r", str(ctx.fps), "-i", "-", "-c:v", "libx264",
                             "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",

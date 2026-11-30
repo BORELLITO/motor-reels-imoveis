@@ -17,6 +17,9 @@ PRESETS = {
     "pan_rl_push":  dict(z=(1.00, 1.05), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
     "varre_lr":     dict(z=(1.00, 1.00), kind="free", px=(0.0, 1.0), py=(0.5, 0.5)),       # varredura A→B: da borda esquerda à direita (mostra a foto inteira)
     "varre_rl":     dict(z=(1.00, 1.00), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
+    # ---- varredura de cinema: A→B com push/pull de câmera e easing longo (arranque e parada suaves, como gimbal) ----
+    "cine_lr":      dict(z=(1.00, 1.07), kind="free", px=(0.0, 1.0), py=(0.5, 0.5), ease="cine"),
+    "cine_rl":      dict(z=(1.07, 1.00), kind="free", px=(1.0, 0.0), py=(0.5, 0.5), ease="cine"),
     "push_in":      dict(z=(1.00, 1.07), kind="free", px=(0.35, 0.65), py=(0.5, 0.5)),     # avanço pelo ambiente
     "pull_out":     dict(z=(1.07, 1.00), kind="free", px=(0.65, 0.35), py=(0.5, 0.5)),
     "diag_dir_esq": dict(z=(1.08, 1.08), kind="free", px=(0.85, 0.15), py=(0.1, 0.6)),    # canto sup. direito → esquerdo, descendo
@@ -32,6 +35,12 @@ def ease(t):
     t = min(1.0, max(0.0, t))
     suave = t * t * t * (t * (6 * t - 15) + 10)    # smootherstep: sem arranque seco nem parada brusca
     return 0.30 * suave + 0.70 * t                   # mistura com linear: fluido, sem efeito 'robótico'
+
+
+def ease_cine(t):
+    """Easing de gimbal: parte e chega devagar, velocidade máxima no meio (quase smootherstep puro, 10% linear p/ não 'parar')."""
+    t = min(1.0, max(0.0, t))
+    return 0.9 * (t * t * t * (t * (6 * t - 15) + 10)) + 0.1 * t
 
 
 def lerp(a, b, t):
@@ -56,7 +65,7 @@ def escolher(i, W, H, forcado=None):
 def janela(preset, t01, W, H, foco=(0.5, 0.5), aspect=9 / 16):
     """Janela de câmera (left, top, ww, wh) do preset no instante t01, em coordenadas da foto."""
     p = PRESETS[preset]
-    e = ease(t01)
+    e = ease_cine(t01) if p.get("ease") == "cine" else ease(t01)
     ww0, wh0 = janela_base(W, H, aspect)
     z = lerp(p["z"][0], p["z"][1], e)
     ww, wh = ww0 / z, wh0 / z
@@ -85,7 +94,7 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
 
 _POOL = ["pan_lr_amplo", "pan_rl_amplo", "pan_lr_push", "pan_rl_push", "diag_dir_esq", "diag_esq_dir",
          "push_in", "pull_out", "pan_lr_amplo", "pan_rl_amplo"]
-_DIR = {"varre_lr": 1, "varre_rl": -1, "pan_lr_amplo": 1, "pan_lr_push": 1, "diag_esq_dir": 1, "pan_rl_amplo": -1, "pan_rl_push": -1, "diag_dir_esq": -1}
+_DIR = {"cine_lr": 1, "cine_rl": -1, "varre_lr": 1, "varre_rl": -1, "pan_lr_amplo": 1, "pan_lr_push": 1, "diag_esq_dir": 1, "pan_rl_amplo": -1, "pan_rl_push": -1, "diag_dir_esq": -1}
 
 
 def sortear(nums, seed, fixos=None, laterais=None):

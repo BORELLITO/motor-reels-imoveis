@@ -46,7 +46,7 @@
   },
   "legenda_gancho": "Vem conhecer esse imóvel e ver como é morar em condomínio fechado com toda segurança e conforto! 🏡",
   "publico": "comprador",
-  "acabamento": "suave",
+  "acabamento": "cinema",
   "camera": "2.5d",
   "cameras": {},
   "enquadramento": "cobrir",
@@ -56,25 +56,25 @@
   "movimentos_auto": {
     "seed": 7,
     "fixos": {
-      "1": "varre_lr",
-      "2": "varre_rl",
-      "3": "varre_lr",
-      "4": "varre_rl",
-      "5": "varre_lr",
-      "6": "varre_rl",
-      "7": "varre_lr",
-      "8": "varre_rl",
-      "9": "varre_lr",
-      "10": "varre_rl",
-      "11": "varre_lr",
-      "12": "varre_rl",
-      "13": "varre_lr",
-      "14": "varre_rl",
-      "15": "varre_lr",
-      "16": "varre_rl",
-      "17": "varre_lr",
-      "18": "varre_rl",
-      "19": "varre_lr"
+      "1": "cine_lr",
+      "2": "cine_rl",
+      "3": "cine_lr",
+      "4": "cine_rl",
+      "5": "cine_lr",
+      "6": "cine_rl",
+      "7": "cine_lr",
+      "8": "cine_rl",
+      "9": "cine_lr",
+      "10": "cine_rl",
+      "11": "cine_lr",
+      "12": "cine_rl",
+      "13": "cine_lr",
+      "14": "cine_rl",
+      "15": "cine_lr",
+      "16": "cine_rl",
+      "17": "cine_lr",
+      "18": "cine_rl",
+      "19": "cine_lr"
     },
     "laterais": {}
   },
@@ -86,24 +86,23 @@
   "card": false,
   "preco": "R$ 630.000,00",
   "duracoes": {
-    "2": 5.6,
-    "3": 5.6,
-    "4": 6.4,
-    "5": 6.4,
-    "6": 5.6,
-    "7": 5.6,
-    "8": 5.6,
-    "9": 7.4,
-    "10": 6.4,
-    "11": 6.4,
-    "12": 7.4,
-    "13": 5.6,
-    "14": 5.6,
-    "15": 5.6,
-    "16": 5.6,
-    "17": 5.6,
-    "18": 5.6,
-    "19": 5.6
+    "2": 6.6,
+    "3": 6.6,
+    "4": 7.4,
+    "5": 7.4,
+    "6": 6.6,
+    "7": 6.6,
+    "8": 6.6,
+    "9": 8.4,
+    "10": 7.4,
+    "11": 7.4,
+    "12": 8.4,
+    "13": 6.6,
+    "15": 6.6,
+    "16": 6.6,
+    "17": 6.6,
+    "18": 6.6,
+    "19": 6.6
   },
   "transicoes_fixas": {
     "1": [
@@ -112,59 +111,59 @@
     ],
     "2": [
       "fade",
-      0.8
+      1.0
     ],
     "3": [
       "fade",
-      0.8
+      1.0
     ],
     "4": [
       "fade",
-      0.8
+      1.0
     ],
     "5": [
       "fade",
-      0.8
+      1.0
     ],
     "6": [
       "fade",
-      0.8
+      1.0
     ],
     "7": [
       "fade",
-      0.8
+      1.0
     ],
     "8": [
       "fade",
-      0.8
+      1.0
     ],
     "9": [
       "fade",
-      0.8
+      1.0
     ],
     "10": [
       "fade",
-      0.8
+      1.0
     ],
     "11": [
       "fade",
-      0.8
+      1.0
     ],
     "12": [
       "fade",
-      0.8
+      1.0
     ],
     "13": [
       "fade",
-      0.8
+      1.0
     ],
     "14": [
       "fade",
-      0.8
+      1.0
     ],
     "15": [
       "fade",
-      0.8
+      1.0
     ],
     "16": [
       "dipblack",
@@ -172,11 +171,11 @@
     ],
     "17": [
       "fade",
-      0.8
+      1.0
     ],
     "18": [
       "fade",
-      0.8
+      1.0
     ]
   },
   "descricoes": {
@@ -271,5 +270,8 @@
     ],
     "rodape": "Condomínio fechado · R$ 630.000,00"
   },
-  "legendas_integradas": true
+  "legendas_integradas": true,
+  "excluir": [
+    14
+  ]
 }
