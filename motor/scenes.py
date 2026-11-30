@@ -1,6 +1,7 @@
 """CAMADA 8 — Cenas: foto com movimento + títulos, card de dados, fechamento da marca."""
 from PIL import Image, ImageFilter
-from . import config as C, graphics as G, motion as M
+import numpy as np
+from . import config as C, graphics as G, motion as M, parallax
 
 
 def _a_in(t, t0, d=0.3):
@@ -12,8 +13,10 @@ def _a_out(t, dur, d=0.4):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir"):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
+        self.depth = depth
+        self.img_np = np.asarray(img) if depth is not None else None
         self.size = (ctx.W, ctx.H)
         px = ctx.px
         if modo == "painel":                   # foto INTEIRA (sem cortar) sobre fundo desfocado da própria foto
@@ -52,6 +55,8 @@ class FotoCena:
             base = self.bg.copy()
             fg = M.quadro(self.img, "zoom_leve", t / self.dur, (ctx.W, self.bh), aspect=self.img.width / self.img.height)
             base.paste(fg, (0, (ctx.H - self.bh) // 2))
+        elif self.depth is not None:               # câmera 2.5D (paralaxe por profundidade)
+            base = Image.fromarray(parallax.quadro25(self.img_np, self.depth, t / self.dur, self.size, self.foco))
         else:
             base = M.quadro(self.img, self.preset, t / self.dur, self.size, self.foco)
         if self.fundo:

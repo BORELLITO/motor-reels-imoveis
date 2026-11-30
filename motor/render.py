@@ -2,16 +2,19 @@
 import subprocess, tempfile, time
 from pathlib import Path
 import numpy as np
-from . import config as C, ingest, motion as M, transitions as T, audio, compliance, scenes
+from . import config as C, ingest, depth as profundidade, motion as M, transitions as T, audio, compliance, scenes
 from .grade import Grade
 
 
-def montar_cenas(job, fotos, ctx):
+def montar_cenas(job, fotos, ctx, avisos_cam=None):
+    avisos_cam = [] if avisos_cam is None else avisos_cam
     n = len(fotos)
     dur_foto = C.FOTO_S if n * C.FOTO_S <= C.TETO_FOTOS_S else max(C.FOTO_MIN_S, C.TETO_FOTOS_S / n)
     rot = {str(k): v for k, v in (job.get("rotulos") or {}).items()}
     foco = {str(k): v for k, v in (job.get("foco") or {}).items()}
     mov = {str(k): v for k, v in (job.get("movimentos") or {}).items()}
+    cam = {str(k): v for k, v in (job.get("cameras") or {}).items()}
+    cam_pad = job.get("camera", "normal")
     enq = {str(k): v for k, v in (job.get("enquadramentos") or {}).items()}
     enq_pad = job.get("enquadramento", "cobrir")
     titulo = job.get("titulo")
@@ -25,7 +28,11 @@ def montar_cenas(job, fotos, ctx):
         modo = enq.get(str(num), enq_pad)
         if modo == "auto":
             modo = "painel" if img.width / img.height >= 1.2 else "cobrir"
-        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo))
+        dep = None
+        if cam.get(str(num), cam_pad) == "2.5d" and modo != "painel":
+            dep, origem = profundidade.estimar(img, f"{path.name}{path.stat().st_size}{ctx.max_side}")
+            avisos_cam.append(origem)
+        lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, rot.get(str(num)), modo, dep))
     if job.get("dados") or job.get("diferenciais"):
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE)))
@@ -47,7 +54,10 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
         return dict(status=status, bloqueios=bloqueios, avisos=avisos)
     if len(fotos) > 10:
         avisos.append(f"{len(fotos)} fotos: vídeo longo demais para Reels (retenção cai). Recomendo as 8–10 melhores.")
-    cenas = montar_cenas(job, fotos, ctx)
+    origens = []
+    cenas = montar_cenas(job, fotos, ctx, origens)
+    if "heuristica" in origens:
+        avisos.append("Câmera 2.5D SEM modelo de profundidade (heurística, qualidade menor). Coloque models/depth_anything_v2_small.onnx para o modo real.")
     starts, total = linha_do_tempo(cenas)
     modo = C.TRANSICOES.get(job.get("transicoes", "dinamico"), C.TRANSICOES["dinamico"])
     trans = [modo[k % len(modo)] for k in range(len(cenas) - 1)]

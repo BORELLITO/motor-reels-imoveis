@@ -1,0 +1,55 @@
+"""CAMADA 2b — Profundidade (para câmera 2.5D). Modelo ONNX real (preferido) ou heurística."""
+import hashlib
+from pathlib import Path
+import numpy as np
+from . import config as C
+
+MODELO = C.ROOT / "models" / "depth_anything_v2_small.onnx"
+CACHE = C.ROOT / "cache"
+
+
+def _norm(d):
+    d = d.astype(np.float32); lo, hi = np.percentile(d, 2), np.percentile(d, 98)
+    return np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1)
+
+
+def _onnx(img):
+    import onnxruntime as ort, cv2
+    sess = ort.InferenceSession(str(MODELO), providers=["CPUExecutionProvider"])
+    inp = sess.get_inputs()[0]
+    a = np.asarray(img.convert("RGB"), np.float32) / 255
+    h, w = a.shape[:2]; s = 518 / max(h, w)
+    nh, nw = max(14, int(h * s) // 14 * 14), max(14, int(w * s) // 14 * 14)
+    a = cv2.resize(a, (nw, nh), interpolation=cv2.INTER_CUBIC)
+    a = (a - np.array([0.485, 0.456, 0.406], np.float32)) / np.array([0.229, 0.224, 0.225], np.float32)
+    x = a.transpose(2, 0, 1)[None].astype(np.float16 if "float16" in inp.type else np.float32)
+    d = np.squeeze(sess.run(None, {inp.name: x})[0]).astype(np.float32)   # maior = mais perto
+    return _norm(cv2.resize(d, (w, h), interpolation=cv2.INTER_CUBIC))
+
+
+def _heuristica(img):
+    """Plano de baixa qualidade: chão perto (embaixo) e bordas mais perto que o centro. Sem modelo."""
+    import cv2
+    w, h = 256, 456
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    ramp = yy / h
+    r = np.clip(np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)), 0, 1)
+    d = cv2.GaussianBlur(0.55 * ramp + 0.45 * r, (0, 0), 14)
+    return _norm(cv2.resize(d, img.size, interpolation=cv2.INTER_LINEAR))
+
+
+def disponivel():
+    return MODELO.exists()
+
+
+def estimar(img, chave=None):
+    """Retorna (mapa 0..1 com 1 = perto, origem). Cache em disco por foto."""
+    modo = "onnx" if disponivel() else "heuristica"
+    key = hashlib.md5(f"{chave}{img.size}{modo}".encode()).hexdigest()[:16]
+    f = CACHE / f"{key}.npy"
+    if chave and f.exists():
+        return np.load(f), modo
+    d = _onnx(img) if modo == "onnx" else _heuristica(img)
+    if chave:
+        CACHE.mkdir(exist_ok=True); np.save(f, d.astype(np.float16))
+    return d, modo

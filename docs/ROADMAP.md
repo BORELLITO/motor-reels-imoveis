@@ -3,7 +3,7 @@ Feito: motor v0.1 + mudo por padrão, HEIC, enquadramento painel/auto. Testado: 
 NÃO testado: fotos reais; foco automático; textos sobre o modo painel em fotos claras.
 
 ## Upgrades planejados (ordem)
-1. **Câmera 2.5D (parallax por mapa de profundidade)**: Depth Anything V2 Small (ONNX, CPU) -> dolly-in/orbit leve (±3-6°) com preenchimento clássico (OpenCV, não generativo). BLOQUEIO: sandbox não acessa huggingface.co; liberar o domínio em Settings > Capabilities OU enviar o arquivo .onnx.
+1. (CÓDIGO PRONTO v0.4, caminho ONNX NÃO testado por falta do modelo) **Câmera 2.5D (parallax por mapa de profundidade)**: Depth Anything V2 Small (ONNX, CPU) -> dolly-in/orbit leve (±3-6°) com preenchimento clássico (OpenCV, não generativo). BLOQUEIO: sandbox não acessa huggingface.co; liberar o domínio em Settings > Capabilities OU enviar o arquivo .onnx.
 2. Foco automático por saliência (FFT spectral residual) com revisão do Victor.
 3. Acabamento cine: motion blur direcional nas transições, camera shake sutil, light leak opcional, LUT.
 4. Legenda pronta gerada junto (legenda.md).

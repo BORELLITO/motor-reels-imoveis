@@ -5,6 +5,7 @@
 | 0 | `motor/config.py` | Paleta aprovada (navy/âmbar/off-white), fontes Inter, ritmo, contexto full/prévia |
 | 1 | `motor/ingest.py` | Lê fotos numeradas, avisa lacunas/baixa resolução, corrige EXIF |
 | 2 | `motor/motion.py` | Ken Burns sub-pixel com easing: zoom_in/out, pan_lr/rl, tilt_up/down, foco |
+| 2b/2c | `motor/depth.py`, `motor/parallax.py` | Profundidade (ONNX Depth Anything V2 Small ou heurística) + câmera 2.5D |
 | 3 | `motor/transitions.py` | fade, wipe, push, slideup, zoomthru, iris, dipwhite (numpy, sem recompilar ffmpeg) |
 | 4 | `motor/graphics.py` | Tipografia, camadas RGBA pré-renderizadas, scrims, tags, logo |
 | 5 | `motor/grade.py` | Contraste suave, vinheta, grão de filme |

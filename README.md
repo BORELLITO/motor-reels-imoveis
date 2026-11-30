@@ -26,6 +26,11 @@ Padrão: **vídeo mudo** (a música entra no Instagram). `--musica` = trilha bos
 ## Enquadramento (9:16 sem inventar nada)
 `"enquadramento"`: `cobrir` (padrão, corta e faz pan) | `painel` (foto INTEIRA sobre fundo desfocado dela mesma) | `auto` (paisagem→painel, retrato→cobrir). Por foto: `"enquadramentos": {"3": "painel"}`. Fotos HEIC (iPhone) aceitas.
 
+## Câmera 2.5D (paralaxe por profundidade)
+`"camera": "2.5d"` (todas) ou `"cameras": {"2": "2.5d"}` (por foto). Dolly-in + deriva lateral leve; só move pixels da foto real.
+Modelo real: `python scripts/baixar_modelo.py` (no seu PC) ou salve `depth_anything_v2_small.onnx` em `models/` (fora do Git).
+Sem o modelo o motor usa uma heurística de baixa qualidade e AVISA. Não vale no modo `painel`. Fotos muito planas/fachadas podem distorcer: use `cameras` só nas boas.
+
 ## Regras fixas
 - Só fotos reais, sem IA generativa; sem endereço, telefone, CPF ou dado pessoal (o portão bloqueia).
 - Victor é **captador, não corretor**. LOG só vende (nunca "alugar").
