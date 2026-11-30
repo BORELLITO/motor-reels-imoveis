@@ -15,6 +15,8 @@ PRESETS = {
     "pan_rl_amplo": dict(z=(1.00, 1.00), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
     "pan_lr_push":  dict(z=(1.00, 1.05), kind="free", px=(0.15, 0.85), py=(0.5, 0.5)),     # travelling + aproximação
     "pan_rl_push":  dict(z=(1.00, 1.05), kind="free", px=(0.85, 0.15), py=(0.5, 0.5)),
+    "varre_lr":     dict(z=(1.00, 1.00), kind="free", px=(0.0, 1.0), py=(0.5, 0.5)),       # varredura A→B: da borda esquerda à direita (mostra a foto inteira)
+    "varre_rl":     dict(z=(1.00, 1.00), kind="free", px=(1.0, 0.0), py=(0.5, 0.5)),
     "push_in":      dict(z=(1.00, 1.07), kind="free", px=(0.35, 0.65), py=(0.5, 0.5)),     # avanço pelo ambiente
     "pull_out":     dict(z=(1.07, 1.00), kind="free", px=(0.65, 0.35), py=(0.5, 0.5)),
     "diag_dir_esq": dict(z=(1.08, 1.08), kind="free", px=(0.85, 0.15), py=(0.1, 0.6)),    # canto sup. direito → esquerdo, descendo
@@ -83,7 +85,7 @@ def quadro(img, preset, t01, size, foco=(0.5, 0.5), aspect=9 / 16):
 
 _POOL = ["pan_lr_amplo", "pan_rl_amplo", "pan_lr_push", "pan_rl_push", "diag_dir_esq", "diag_esq_dir",
          "push_in", "pull_out", "pan_lr_amplo", "pan_rl_amplo"]
-_DIR = {"pan_lr_amplo": 1, "pan_lr_push": 1, "diag_esq_dir": 1, "pan_rl_amplo": -1, "pan_rl_push": -1, "diag_dir_esq": -1}
+_DIR = {"varre_lr": 1, "varre_rl": -1, "pan_lr_amplo": 1, "pan_lr_push": 1, "diag_esq_dir": 1, "pan_rl_amplo": -1, "pan_rl_push": -1, "diag_dir_esq": -1}
 
 
 def sortear(nums, seed, fixos=None, laterais=None):
