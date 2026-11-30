@@ -134,6 +134,10 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
                         "-movflags", "+faststart", str(saida)], check=True)
     from . import legenda
     saida.with_name(saida.stem + "_legenda.md").write_text(legenda.gerar(job), encoding="utf-8")
+    from . import capa
+    info["capa"] = capa.gerar(cenas[0], ctx, saida.with_name(saida.stem + "_capa.png"))
+    if not info["capa"]["ok"]:
+        avisos.append("Capa: texto fora da zona segura da grade 3:4 do perfil (ver info['capa']).")
     info.update(saida=str(saida), frames=nf, render_s=round(time.time() - t0))
     if ctx.W >= 1080:                            # render final: auditoria automática (prévia não precisa)
         from . import auditoria

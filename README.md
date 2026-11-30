@@ -27,6 +27,9 @@ python run.py jobs/minha-casa.json --dry      # só plano + compliance (não ren
 O render **final** (1080×1920) roda sozinho `motor/auditoria.py` e grava `saida/<slug>_auditoria.txt`: resolução, 60 fps, h264/bt709, mudo,
 quadros × tempo, bitrate, quadros pretos/congelados, saltos bruscos (transições dipblack isentas). Manual: `python scripts/auditar_video.py video.mp4`.
 
+## Capa automática
+Cada render gera `saida/<slug>_capa.png` (1080×1920, gancho completo) e `<slug>_capa_grade.png` (recorte 3:4 = como aparece na grade do perfil). O motor confere que todo texto fica na zona segura (y 240–1680) e avisa se não. Para usar: no Instagram, escolha a capa em "Editar capa" > enviar da galeria.
+
 ## Áudio
 Padrão: **vídeo mudo** (a música entra no Instagram). `--musica arq.mp3` = trilha opcional própria.
 

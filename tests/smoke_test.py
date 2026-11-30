@@ -64,6 +64,7 @@ if __name__ == "__main__":
     assert "dipblack" in dry["transicoes"], dry["transicoes"]
     r2 = render.produzir(job2, tmp, str(tmp / "novo.mp4"), C.ctx_previa())
     assert Path(r2["saida"]).stat().st_size > 10_000, r2
+    assert r2["capa"]["ok"] and Path(r2["capa"]["capa"]).exists(), r2["capa"]
     from motor import auditoria
     okk, rel = auditoria.auditar(r2["saida"], (720, 1280), 60, mudo=True)
     falhas = [x for x in rel if x.startswith("FALHA") and "bitrate" not in x and "saltos" not in x and "regularidade" not in x]

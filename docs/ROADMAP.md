@@ -23,7 +23,7 @@ Feito: 60 fps, câmera 2.5D integrada, 5 s uniformes por cômodo, transições c
 Aprovado pelo Victor: vídeo do sobrado (`jobs/sobrado1_cheia.json`). Publicação: só com aprovação dele.
 
 ## Backlog (NÃO autorizado — só quando o Victor mandar "faz")
-**Lote 2**: capa automática 1080×1920 com conteúdo em y≈240–1680 (grade 3:4 do perfil corta as laterais); pré-checagem de fotos (OCR de números/placas/documentos, desfoque, resolução, duplicadas, contact sheet); medir velocidade do render antes de otimizar.
+**Lote 2** (capa FEITA em v0.9.0: `motor/capa.py` gera `<slug>_capa.png` + `_capa_grade.png` e confere a zona segura y 240–1680): pré-checagem de fotos (OCR de números/placas/documentos, desfoque, resolução, duplicadas, contact sheet); medir velocidade do render antes de otimizar.
 **Lote 3**: teste opcional de upscaler (laboratório, sem alterar o vídeo aprovado); sugestão de nome de cômodo por CLIP (apenas sugestão).
 Limite de qualidade atual: fotos de origem ~1086 px de largura; originais maiores melhorariam o resultado.
 
