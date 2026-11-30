@@ -191,7 +191,7 @@ def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=
         w, h = max(1, L.im.width // 2), max(1, L.im.height // 2)
         return Layer(L.im.resize((w, h), Image.LANCZOS), L.x // 2, L.y // 2)
     px = ctx.px
-    f1, f2 = font("semi", px(23)), font("reg", px(15))
+    f1, f2 = font("semi", px(23)), font("med", px(15))
     lg = logo(ctx, 84)                                   # arquivo oficial, sem recolorir
     trk = px(1.5)                                           # espaçamento refinado no subtítulo
     t1 = f1.getlength(nome)
@@ -207,7 +207,12 @@ def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=
     for c in sub:
         d.text((x, y), c, font=f2, fill=(236, 232, 224, 235)); x += f2.getlength(c) + trk
     y += int(px(15) * 1.2) + px(12)
-    txt.paste(lg, ((bw - lg.width) // 2, y), lg)
+    lx = (bw - lg.width) // 2
+    la = lg.getchannel("A")                                # contorno navy fino: a logo oficial (azul/branco) destaca em céu e parede clara
+    cont = la.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(px(0.6)))
+    navy = Image.new("RGBA", lg.size, (10, 22, 40, 0)); navy.putalpha(cont.point(lambda v: int(min(255, v * 1.15) * 0.78)))
+    txt.alpha_composite(navy, (lx, y))
+    txt.alpha_composite(lg, (lx, y))
     a = txt.getchannel("A")
     # tratamento local de legibilidade: sombra suave e muito discreta (sem caixa de fundo)
     sombra = Image.new("RGBA", (bw, bh), (8, 14, 24, 0))

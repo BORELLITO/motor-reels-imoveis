@@ -29,7 +29,7 @@ PRESETS = {
 def ease(t):
     t = min(1.0, max(0.0, t))
     suave = t * t * t * (t * (6 * t - 15) + 10)    # smootherstep: sem arranque seco nem parada brusca
-    return 0.75 * suave + 0.25 * t                   # mistura com linear: fluido, sem efeito 'robótico'
+    return 0.30 * suave + 0.70 * t                   # mistura com linear: fluido, sem efeito 'robótico'
 
 
 def lerp(a, b, t):

@@ -105,17 +105,16 @@ def dipblack(a, b, p):
     return fade(a, n, p * 2) if p < .5 else fade(n, b, (p - .5) * 2)
 
 
+def _shift(a, dx):
+    import cv2
+    h, w = a.shape[:2]
+    return cv2.warpAffine(a, np.float32([[1, 0, dx], [0, 1, 0]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
 def deslize(a, b, p):
-    """Deslize lateral com desfoque direcional leve e dissolvência (continuidade de panorâmica)."""
-    out = fade(push(a, b, p), push(a, b, p), 0)
-    k = int(20 * np.sin(np.pi * min(max(p, 0), 1)))
-    if k >= 3:
-        try:
-            import cv2
-            out = cv2.blur(out, (k, 1))
-        except ImportError:
-            pass
-    return out
+    """Deslize-dissolvência: as duas cenas derivam ~10% da largura em sub-pixel enquanto se fundem (continuidade de panorâmica)."""
+    w = a.shape[1]
+    return fade(_shift(a, -0.10 * w * p), _shift(b, 0.10 * w * (1 - p)), p)
 
 
 TRANSICOES = dict(dolly=dolly, luz=luz, dipblack=dipblack, deslize=deslize, corte=corte, fade=fade, wipe=wipe, push=push, whip=whip, slideup=slideup,
