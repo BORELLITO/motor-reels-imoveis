@@ -72,7 +72,7 @@ def montar_cenas(job, fotos, ctx, avisos_cam=None):
             avisos_cam.append(origem)
         lista.append(scenes.FotoCena(ctx, img, preset, tuple(foco.get(str(num), (0.5, 0.5))), d, t, (None if (job.get("legendas_integradas") and not job.get("mostrar_rotulo", True)) else rot.get(str(num))), modo, dep,
                                     inverso=bool(i % 2), lateral=1.0 if (i // 2) % 2 == 0 else -1.0, gancho=gancho, layout=lay,
-                                    descricao=(None if i == 0 else desc.get(str(num))), integrada=bool(job.get("legendas_integradas"))))
+                                    descricao=(None if i == 0 else desc.get(str(num))), integrada=bool(job.get("legendas_integradas")), marca=job.get("marca")))
     if job.get("resumo") or ((job.get("dados") or job.get("diferenciais")) and job.get("card", True)):      # "card": false = só usa `dados` na capa/legenda, sem cena de card
         lista.append(scenes.CardCena(ctx, job.get("dados") or {}, job.get("diferenciais"), C.CARD_S + (1.6 if job.get("resumo") else 0.0), job.get("resumo")))
     lista.append(scenes.FechamentoCena(ctx, job.get("cta", "VENDER"), job.get("arroba", C.HANDLE), publico=job.get("publico", "comprador")))

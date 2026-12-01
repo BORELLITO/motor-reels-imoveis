@@ -200,15 +200,19 @@ def logo(ctx, w):
     return im.resize((ctx.px(w), h), Image.LANCZOS)
 
 
-def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=64, topo=118, _ss=True):
+def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=64, topo=118, _ss=True, estilo=None):
     """Marca d'água pequena no canto superior direito: nome + subtítulo + logo LOG, tudo centralizado no mesmo eixo."""
     from PIL import ImageFilter
     if _ss:                                               # supersampling 2x → nitidez nos textos pequenos
         from dataclasses import replace
-        L = marca_dagua(replace(ctx, W=ctx.W * 2, H=ctx.H * 2), nome, sub, margem, topo, _ss=False)
+        L = marca_dagua(replace(ctx, W=ctx.W * 2, H=ctx.H * 2), nome, sub, margem, topo, _ss=False, estilo=estilo)
         w, h = max(1, L.im.width // 2), max(1, L.im.height // 2)
         return Layer(L.im.resize((w, h), Image.LANCZOS), L.x // 2, L.y // 2)
     px = ctx.px
+    esp = estilo == "espacado"                           # mesma marca (cores/tamanho originais), um pouco mais alta e com mais ar entre nome e logo
+    gap_logo = px(26) if esp else px(12)
+    if esp:
+        topo -= 30
     f1, f2 = font("semi", px(23)), font("med", px(15))
     lg = logo(ctx, 84)                                   # arquivo oficial, sem recolorir
     trk = px(1.5)                                           # espaçamento refinado no subtítulo
@@ -216,7 +220,7 @@ def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=
     t2 = sum(f2.getlength(c) for c in sub) + trk * (len(sub) - 1)
     pad = px(34)                                          # folga p/ sombra e tratamento local
     bw = int(max(t1, t2, lg.width) + 2 * pad)
-    bh = int(pad + px(23) * 1.15 + px(5) + px(15) * 1.2 + px(12) + lg.height + pad)
+    bh = int(pad + px(23) * 1.15 + px(5) + px(15) * 1.2 + gap_logo + lg.height + pad)
     txt = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(txt)
     y = pad
@@ -224,7 +228,7 @@ def marca_dagua(ctx, nome="Victor Borelli", sub="Captador Imobiliário", margem=
     x = (bw - t2) / 2
     for c in sub:
         d.text((x, y), c, font=f2, fill=(236, 232, 224, 235)); x += f2.getlength(c) + trk
-    y += int(px(15) * 1.2) + px(12)
+    y += int(px(15) * 1.2) + gap_logo
     lx = (bw - lg.width) // 2
     la = lg.getchannel("A")                                # contorno navy fino: a logo oficial (azul/branco) destaca em céu e parede clara
     cont = la.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(px(0.6)))

@@ -55,11 +55,14 @@ def bloco_gancho_premium(ctx, gancho, lay):
     al = lay["h"]; x0 = {"left": px(72), "right": ctx.W - px(72), "center": ctx.W // 2}[al]
     y = px(880) if lay["hook"] == "baixo" else px(330); E = []
     S = "suave"
+    if gancho.get("dados_baixo"):
+        y = px(440)
     if gancho.get("kicker"):
         E.append((G.texto(ctx, [gancho["kicker"].upper()], "bold", 34, C.AMBER, x0, y, align=al, maxw=936, sombra=S, trk=2.2), "fade", 0.4, 0.9)); y += px(34) + px(30)
-    hl = int(px(78) * 1.08)
+    TS = 84 if gancho.get("dados_baixo") else 78      # título maior quando os dados saem do bloco
+    hl = int(px(TS) * 1.08)
     for k, ln in enumerate(gancho.get("linhas") or []):
-        E.append((G.texto(ctx, [ln], "black", 78, C.WHITE, x0, y + k * hl, align=al, maxw=936, sombra=S), "fade", 0.9 + 0.5 * k, 0.9))
+        E.append((G.texto(ctx, [ln], "black", TS, C.WHITE, x0, y + k * hl, align=al, maxw=936, sombra=S), "fade", 0.9 + 0.5 * k, 0.9))
     y += hl * len(gancho.get("linhas") or []) + px(26)
     xr = {"left": x0, "right": x0 - px(120), "center": x0 - px(60)}[al]
     E.append((G.caixa(ctx, xr, int(y), px(120), px(6), C.AMBER + (255,), raio=3), "linha", 3.0, 0.7)); y += px(6) + px(26)
@@ -67,6 +70,10 @@ def bloco_gancho_premium(ctx, gancho, lay):
     for k, ln in enumerate([dest] if isinstance(dest, str) else dest):
         E.append((G.texto(ctx, [ln], "xbold", 46, C.AMBER, x0, y, align=al, maxw=936, sombra=S), "fade", 3.3 + 0.2 * k, 0.9)); y += int(px(46) * 1.2)
     y += px(22)
+    baixo = bool(gancho.get("dados_baixo"))             # título/destaque no alto; metragem+local+preço juntos na parte inferior
+    n_topo = len(E)
+    if baixo:
+        y = px(1000)
     dets = gancho.get("detalhe") or []
     for k, det in enumerate([dets] if isinstance(dets, str) else dets):
         t0 = 4.2 + 0.2 * k
@@ -82,6 +89,11 @@ def bloco_gancho_premium(ctx, gancho, lay):
             E.append((G.texto(ctx, [det], "semi", 40, C.OFFWHITE, x0, y, align=al, maxw=936, sombra=S), "fade", t0, 0.9)); y += int(px(40) * 1.3) + px(14)
     if gancho.get("preco"):
         E.append((G.texto(ctx, [gancho["preco"]], "black", 88, C.WHITE, x0, int(y) + px(6), align=al, maxw=936, sombra=S), "fade", 4.8, 0.9))
+    if baixo:                                           # bloco de dados ancorado embaixo (mesma base das legendas); título preenche o alto
+        fim = max(l.y + l.im.height for l, *_ in E[n_topo:])
+        for l, *_ in E[n_topo:]:
+            l.y += px(1470) - fim
+        return E
     if lay["hook"] == "baixo":
         fim = max(l.y + l.im.height for l, *_ in E)
         if fim > px(1470):
@@ -95,7 +107,7 @@ def bloco(ctx, gancho, lay):
 
 
 class FotoCena:
-    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None, descricao=None, integrada=False):
+    def __init__(self, ctx, img, preset, foco, dur, titulo=None, rotulo=None, modo="cobrir", depth=None, inverso=False, lateral=1.0, gancho=None, layout=None, descricao=None, integrada=False, marca=None):
         self.ctx, self.img, self.preset, self.foco, self.dur, self.modo = ctx, img, preset, foco, dur, modo
         self.inverso, self.lateral = inverso, lateral
         lay = layout or dict(h="left", hook="baixo", label="esq")
@@ -113,7 +125,7 @@ class FotoCena:
             self.bg = bg.point(lambda v: int(v * 0.55))
             self.bh = int(ctx.W * img.height / img.width)
         self.topo = G.scrim(ctx, 0, px(300), 0.55, topo=True)
-        self.marca = G.marca_dagua(ctx)
+        self.marca = G.marca_dagua(ctx, estilo=marca)
         self.topo = G.scrim(ctx, 0, int(ctx.H * 0.17), 0.5, topo=True)   # véu discreto sob a marca (sem caixa)
         d = 0
         # TRAVA: etiqueta sempre no mesmo ponto (canto inferior esquerdo, y≈1512), em qualquer enquadramento
@@ -149,7 +161,7 @@ class FotoCena:
             import textwrap
             tit, det = (list(descricao or []) + ["", ""])[:2]
             x0 = ctx.W // 2; al = "center"
-            tl = textwrap.wrap(tit, 32) if tit else []; dl_ = textwrap.wrap(det, 44) if det else []
+            tl = [x for p_ in tit.split("\n") for x in textwrap.wrap(p_, 32)] if tit else []; dl_ = [x for p_ in det.split("\n") for x in textwrap.wrap(p_, 44)] if det else []   # "\n" = quebra manual
             hk, ht, hd = int(px(24) * 1.2), int(px(44) * 1.14), int(px(30) * 1.22)
             tot = (hk + px(12) if rotulo else 0) + len(tl) * ht + (px(12) + len(dl_) * hd if dl_ else 0)
             y = px(1500) - tot

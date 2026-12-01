@@ -40,7 +40,8 @@
     "detalhe": [
       "178 m² | 3 dormitórios, 1 suíte | Jardim Amélia - Americana/SP"
     ],
-    "preco": "R$ 980.000,00"
+    "preco": "R$ 980.000,00",
+    "dados_baixo": true
   },
   "legenda_gancho": "Será que essa é a casa que faltava você conhecer? Jardim Amélia, perto do Parque Ecológico, com muito sossego e paz. 🏡",
   "publico": "comprador",
@@ -201,8 +202,7 @@
       "A sanca deixa a suíte aconchegante."
     ],
     "13": [
-      "Closet. Sim, tem.",
-      "Pra sua roupa e pra sua calma."
+      "Closet? Temos!"
     ],
     "14": [
       "Banheiro só seu.",
@@ -213,20 +213,20 @@
       "Porta de vidro abre pro verde."
     ],
     "16": [
-      "Verde dentro de casa.",
+      "Muita luz natural!",
       "Jardim interno com pedras e plantas."
     ],
     "17": [
       "Um respiro a mais.",
-      "Corredor lateral com luz natural."
+      "Área externa com luz natural."
     ],
     "18": [
       "Dia a dia resolvido.",
       "Área de serviço."
     ],
     "19": [
-      "Domingo é dia de churrasco.",
-      "Churrasqueira com bancada de granito."
+      "Domingo é dia de\nreunir a família,",
+      "churrasqueira e espaço já temos!"
     ]
   },
   "resumo": {
@@ -254,5 +254,6 @@
   "legendas_integradas": true,
   "excluir": [],
   "mostrar_rotulo": false,
-  "movimento_estilo": "cine"
+  "movimento_estilo": "cine",
+  "marca": "espacado"
 }

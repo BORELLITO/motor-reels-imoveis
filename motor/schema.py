@@ -6,10 +6,10 @@ CHAVES = {"slug", "tipo", "titulo", "bairro", "cidade", "condominio", "dados", "
           "cameras", "enquadramento", "enquadramentos", "foto_s", "duracoes", "foco", "transicoes", "transicao_s", "transicoes_fixas",
           "movimentos", "movimentos_auto", "movimento_estilo", "layout", "layout_resolvido", "layout_custos", "gancho", "legenda_gancho",
           "preco", "cta", "arroba", "card", "descricoes", "legendas_integradas", "mostrar_rotulo", "resumo", "excluir",
-          "autorizacao_proprietario", "identificacao_log_confirmada"}
+          "marca", "autorizacao_proprietario", "identificacao_log_confirmada"}
 ENUMS = {"acabamento": {"fiel", "suave", "filme", "cinema"}, "camera": {"normal", "2.5d"}, "enquadramento": {"cobrir", "painel", "auto"},
          "transicoes": {"dinamico", "suave", "cinema", "editorial", "premium", "cinematografico"}, "publico": {"comprador", "proprietario"},
-         "movimento_estilo": {"cine"}, "layout": {"auto", "classico", "direita", "centro", "editorial", "espelho"}}
+         "movimento_estilo": {"cine"}, "marca": {"padrao", "espacado"}, "layout": {"auto", "classico", "direita", "centro", "editorial", "espelho"}}
 MAX_TITULO, MAX_DETALHE, MAX_S = 40, 60, 105.0
 
 
