@@ -92,7 +92,7 @@ def bloco_gancho_premium(ctx, gancho, lay):
     if baixo:                                           # bloco de dados ancorado embaixo (mesma base das legendas); título preenche o alto
         fim = max(l.y + l.im.height for l, *_ in E[n_topo:])
         for l, *_ in E[n_topo:]:
-            l.y += px(1470) - fim
+            l.y += px(gancho.get("dados_base", 1470)) - fim
         return E
     if lay["hook"] == "baixo":
         fim = max(l.y + l.im.height for l, *_ in E)
