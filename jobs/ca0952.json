@@ -1,0 +1,258 @@
+{
+  "slug": "ca0952",
+  "tipo": "Casa",
+  "bairro": "Jardim Amélia",
+  "cidade": "Americana",
+  "dados": {
+    "area_m2": 178
+  },
+  "diferenciais": [],
+  "rotulos": {
+    "1": "Foto",
+    "2": "Foto",
+    "3": "Foto",
+    "4": "Foto",
+    "5": "Foto",
+    "6": "Foto",
+    "7": "Foto",
+    "8": "Foto",
+    "9": "Foto",
+    "10": "Foto",
+    "11": "Foto",
+    "12": "Foto",
+    "13": "Foto",
+    "14": "Foto",
+    "15": "Foto",
+    "16": "Foto",
+    "17": "Foto",
+    "18": "Foto",
+    "19": "Foto"
+  },
+  "gancho": {
+    "estilo": "premium",
+    "kicker": "",
+    "linhas": [
+      "SERÁ QUE ESSA É",
+      "A CASA QUE FALTAVA",
+      "VOCÊ CONHECER?"
+    ],
+    "destaque": "SOSSEGO E PAZ PERTO DO PARQUE ECOLÓGICO",
+    "detalhe": [
+      "178 m² | 3 dormitórios, 1 suíte | Jardim Amélia - Americana/SP"
+    ],
+    "preco": "R$ 980.000,00"
+  },
+  "legenda_gancho": "Será que essa é a casa que faltava você conhecer? Jardim Amélia, perto do Parque Ecológico, com muito sossego e paz. 🏡",
+  "publico": "comprador",
+  "acabamento": "cinema",
+  "camera": "normal",
+  "cameras": {},
+  "enquadramento": "cobrir",
+  "enquadramentos": {},
+  "foto_s": "auto",
+  "transicoes": "cinematografico",
+  "movimentos_auto": {
+    "seed": 7,
+    "fixos": {},
+    "laterais": {}
+  },
+  "layout": "espelho",
+  "cta": "VENDER",
+  "arroba": "@victorborelli.imoveis",
+  "autorizacao_proprietario": true,
+  "identificacao_log_confirmada": true,
+  "card": false,
+  "preco": "R$ 980.000,00",
+  "duracoes": {
+    "2": 5.4,
+    "3": 5.4,
+    "4": 5.4,
+    "5": 5.4,
+    "7": 6.2,
+    "8": 6.2,
+    "9": 7.0,
+    "10": 5.4,
+    "11": 5.4,
+    "12": 5.4,
+    "13": 5.4,
+    "14": 6.2,
+    "15": 5.4,
+    "16": 5.4,
+    "17": 5.4,
+    "18": 5.4,
+    "19": 5.4,
+    "6": 5.4
+  },
+  "transicoes_fixas": {
+    "2": [
+      "fade",
+      1.0
+    ],
+    "3": [
+      "fade",
+      1.0
+    ],
+    "4": [
+      "fade",
+      1.0
+    ],
+    "5": [
+      "fade",
+      1.0
+    ],
+    "6": [
+      "fade",
+      1.0
+    ],
+    "7": [
+      "fade",
+      1.0
+    ],
+    "8": [
+      "fade",
+      1.0
+    ],
+    "9": [
+      "fade",
+      1.0
+    ],
+    "10": [
+      "fade",
+      1.0
+    ],
+    "11": [
+      "fade",
+      1.0
+    ],
+    "12": [
+      "fade",
+      1.0
+    ],
+    "13": [
+      "fade",
+      1.0
+    ],
+    "14": [
+      "fade",
+      1.0
+    ],
+    "15": [
+      "fade",
+      1.0
+    ],
+    "16": [
+      "fade",
+      1.0
+    ],
+    "17": [
+      "fade",
+      1.0
+    ],
+    "18": [
+      "fade",
+      1.0
+    ],
+    "1": [
+      "luz",
+      1.0
+    ]
+  },
+  "descricoes": {
+    "2": [
+      "Garagem ampla e elegante."
+    ],
+    "3": [
+      "Área de churrasco",
+      "com lavabo independente."
+    ],
+    "4": [
+      "Até o lavabo tem charme."
+    ],
+    "5": [
+      "Luz entrando de todo lado,",
+      "com portas e janelas de vidro."
+    ],
+    "6": [
+      "Espaço, conforto",
+      "e uma iluminação que dispensa apresentação."
+    ],
+    "7": [
+      "Cozinha integrada com a sala,",
+      "trazendo conexão e elegância."
+    ],
+    "8": [
+      "Bancada de sobra,",
+      "muito espaço e sensação de liberdade."
+    ],
+    "9": [
+      "Banho sem olhar o relógio.",
+      "Box de vidro, nicho e cuba de apoio."
+    ],
+    "10": [
+      "Luz só quando você quiser.",
+      "Janela com veneziana."
+    ],
+    "11": [
+      "Aqui, a decoração é sua.",
+      "Quarto amplo, tudo por montar."
+    ],
+    "12": [
+      "Luz baixa, fim de dia.",
+      "A sanca deixa a suíte aconchegante."
+    ],
+    "13": [
+      "Closet. Sim, tem.",
+      "Pra sua roupa e pra sua calma."
+    ],
+    "14": [
+      "Banheiro só seu.",
+      "Box de vidro e nicho embutido."
+    ],
+    "15": [
+      "Suíte com jardim de inverno",
+      "Porta de vidro abre pro verde."
+    ],
+    "16": [
+      "Verde dentro de casa.",
+      "Jardim interno com pedras e plantas."
+    ],
+    "17": [
+      "Um respiro a mais.",
+      "Corredor lateral com luz natural."
+    ],
+    "18": [
+      "Dia a dia resolvido.",
+      "Área de serviço."
+    ],
+    "19": [
+      "Domingo é dia de churrasco.",
+      "Churrasqueira com bancada de granito."
+    ]
+  },
+  "resumo": {
+    "tag": "A CASA",
+    "titulo": [
+      "Tudo isso",
+      "em 178 m²."
+    ],
+    "itens": [
+      [
+        "3",
+        "quartos"
+      ],
+      [
+        "1",
+        "suíte"
+      ],
+      [
+        "4",
+        "vagas"
+      ]
+    ],
+    "rodape": "2 vagas cobertas · R$ 980.000,00"
+  },
+  "legendas_integradas": true,
+  "excluir": [],
+  "mostrar_rotulo": false,
+  "movimento_estilo": "cine"
+}
