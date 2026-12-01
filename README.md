@@ -1,6 +1,6 @@
 # Motor Reels Imóveis
 
-Versão 0.8.0. Pasta de **fotos numeradas** (1, 2, 3… na ordem da edição) → **Reels 9:16 1080×1920 a 60 fps** com movimento de câmera,
+Versão 0.12.1. Pasta de **fotos numeradas** (1, 2, 3… na ordem da edição) → **Reels 9:16 1080×1920 a 60 fps** com movimento de câmera,
 transições, card de dados e fechamento da marca (Victor Borelli, captador · LOG).
 Tudo em Python + ffmpeg. **Custo: zero** (sem API paga, sem IA generativa — só as fotos reais).
 

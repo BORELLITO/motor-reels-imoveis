@@ -116,7 +116,7 @@ class FotoCena:
         self.marca = G.marca_dagua(ctx)
         self.topo = G.scrim(ctx, 0, int(ctx.H * 0.17), 0.5, topo=True)   # véu discreto sob a marca (sem caixa)
         d = 0
-        dl = px(100)                               # TRAVA: etiqueta sempre no mesmo ponto (canto inferior esquerdo, y≈1512), em qualquer enquadramento
+        # TRAVA: etiqueta sempre no mesmo ponto (canto inferior esquerdo, y≈1512), em qualquer enquadramento
         self.fundo = G.scrim(ctx, int(ctx.H * 0.36), ctx.H, 0.78) if (titulo or gancho) else None
         if gancho and lay["hook"] == "topo":
             self.fundo = G.scrim(ctx, 0, int(ctx.H * 0.46), 0.66, topo=True)
@@ -124,7 +124,6 @@ class FotoCena:
             topo_b = (ctx.H - self.bh) // 2
             if titulo and topo_b >= px(420):
                 d = topo_b - px(40) - px(1310)
-            base_b = topo_b + self.bh
             self.fundo = G.scrim(ctx, int(ctx.H * 0.44), ctx.H, 0.5) if ((titulo and d == 0) or gancho) else None
         self.titulo = None
         if titulo:

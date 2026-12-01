@@ -1,6 +1,5 @@
 """CAMADA 2b — Profundidade (para câmera 2.5D). Modelo ONNX real (preferido) ou heurística."""
 import hashlib
-from pathlib import Path
 import numpy as np
 from . import config as C
 

@@ -24,3 +24,9 @@ Economia de token: o Claude só edita o `job.json` e roda `run.py`; não reescre
 
 Estrutura do vídeo: foto 1 com título (cidade · tipo · bairro) → fotos com transições (+ rótulos) → card de dados
 (só se houver dados) → fechamento "Tem casa pra vender? Me manda VENDER" + Victor Borelli + LOG + @.
+
+## v0.12.0 — camadas novas
+- `motor/schema.py` (camada 0): valida o job antes de tudo (enums = BLOQUEIO; chaves desconhecidas, legendas longas, fotos inexistentes, 2.5D, duração > 105 s = aviso).
+- `motion.py`: presets `cine_lr`/`cine_rl` (varredura A→B com push/pull) + `ease_cine` (gimbal); `movimento_estilo: cine` alterna os sentidos automaticamente.
+- `grade.py`: `acabamento: cinema` (bloom, vinheta, grão sutis). `scenes.py`: legendas integradas (`descricoes`) e `CardCena(resumo)`.
+- `scripts/folha_contato.py`: folha de contato de fotos/vídeo (revisão em 1 imagem).

@@ -156,7 +156,6 @@ def etiqueta(ctx, texto, x, y, h=66, tam=28.6):
     cy = 4 + ph / 2
     d.ellipse((4 + padl, cy - dot / 2, 4 + padl + dot, cy + dot / 2), fill=C.AMBER + (255,))
     bb = f.getbbox("H"); cap = bb[3] - bb[1]
-    base_y = cy + cap / 2 - bb[3] + f.getmetrics()[0]          # baseline que centraliza a altura das maiúsculas
     cx = 4 + padl + dot + gap
     for ch in texto:
         d.text((cx, cy + cap / 2), ch, font=f, fill=(244, 241, 235, 255), anchor="ls"); cx += f.getlength(ch) + trk

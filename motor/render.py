@@ -115,6 +115,11 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
         fotos = [(n, p) for n, p in fotos if n not in exc]
         av2 = [a for a in av2 if not a.startswith("Faltam números")]
     avisos += av2 + [a for a in (ingest.aviso_resolucao(p) for _, p in fotos) if a]
+    from . import schema
+    e_sch, a_sch = schema.validar(job, [n for n, _ in fotos])
+    bloqueios, avisos = list(bloqueios) + e_sch, avisos + a_sch
+    if e_sch:
+        status = "BLOQUEADO"
     if bloqueios:
         return dict(status=status, bloqueios=bloqueios, avisos=avisos)
     origens = []
@@ -128,8 +133,8 @@ def produzir(job, pasta_fotos, saida, ctx, musica=None, dry=False):
     plano = plano_transicoes(job, len(cenas), ctx)
     trans, tss = [p[0] for p in plano], [p[1] for p in plano]
     starts, total = linha_do_tempo(cenas, tss)
-    if total > 90:
-        avisos.append(f"Vídeo com {total:.0f}s: acima de 90s a retenção costuma cair. Reduza duracoes ou o número de fotos.")
+    if total > schema.MAX_S:
+        avisos.append(f"Vídeo com {total:.0f}s: acima de {schema.MAX_S:.0f}s a retenção cai (alvo 95–100 s). Reduza duracoes ou o número de fotos.")
     info = dict(status=status, avisos=avisos, layout=layouts.escolher(job)[0], layout_custos=job.get("layout_custos"), fotos=len(fotos), cenas=len(cenas),
                 duracao_s=round(total, 1), transicoes=trans)
     if dry:

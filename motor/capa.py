@@ -103,7 +103,7 @@ def gerar(cena, ctx, saida_png, job=None):
         ext.append((y, y + hh)); y -= 34
     # --- fio âmbar + título ---
     d.rectangle((s(X(120)), s(y - 8), s(X(120) + 120), s(y - 2)), fill=tuple(C.AMBER) + (255,)); y -= 8 + 32
-    h2 = texto(f"EM {cidade.upper()}", "xbold", 66, C.AMBER, None, y - 66 * 1.0, trk=3.0); y -= 66 * 1.0 + 14
+    texto(f"EM {cidade.upper()}", "xbold", 66, C.AMBER, None, y - 66 * 1.0, trk=3.0); y -= 66 * 1.0 + 14
     h1 = 176; y -= h1
     texto(tipo, "black", h1, C.WHITE, None, y)
     if kicker:                                           # condomínio acima do título, em âmbar discreto
@@ -115,7 +115,6 @@ def gerar(cena, ctx, saida_png, job=None):
     out.save(saida_png, optimize=True)
     h3 = int(ctx.W * 4 / 3); y0 = (ctx.H - h3) // 2
     out.crop((0, y0, ctx.W, y0 + h3)).save(saida_png.with_name(saida_png.stem + "_grade.png"), optimize=True)
-    seg = (int(Y_MIN * k), int(Y_MAX * k))
     fora = [(round(a), round(b)) for a, b in ext if a < Y_MIN or b > Y_MAX]
     topo_texto = min(a for a, _ in ext)
     return dict(capa=str(saida_png), zona_segura_y=(Y_MIN, Y_MAX), texto_topo_y=round(topo_texto), texto_fora_da_grade=fora, ok=not fora)

@@ -99,7 +99,6 @@ if __name__ == "__main__":
 
     # ---- trava do estilo "cinema" (câmera de cinema, legendas integradas, resumo, exclusão, acabamento) ----
     from motor import motion as MOT, grade as GR, compliance as CMP
-    import numpy as np
     for nome in ("cine_lr", "cine_rl"):                         # varredura A→B: de uma borda da foto à outra, sem distorção (só recorte)
         a, b = MOT.janela(nome, 0.0, 1536, 2048), MOT.janela(nome, 1.0, 1536, 2048)
         assert min(a[0], b[0]) == 0 and max(a[0] + a[2], b[0] + b[2]) >= 1536 - 1e-6, (nome, a, b)
@@ -121,3 +120,12 @@ if __name__ == "__main__":
     img = np.full((1280, 720, 3), 120, np.uint8); img[100:300, 100:300] = 255
     o = g(img); assert o.shape == img.shape and o.dtype == np.uint8 and o[200, 200, 0] >= 250 and abs(int(o[900, 360, 0]) - 120) < 20
     print("cinema OK")
+
+    # ---- travas do job (schema) + versão ----
+    from motor import schema, __version__
+    e, a = schema.validar({**jc, "acabamento": "cinma", "descricoess": {}, "descricoes": {"2": ["x" * 50, "ok"], "99": ["a", "b"]}}, [1, 2, 3])
+    assert any("acabamento" in x for x in e) and any("descricoess" in x and "descricoes" in x for x in a) and any("99" in x for x in a) and any("longo" in x for x in a), (e, a)
+    assert render.produzir({**jc, "acabamento": "cinma"}, tmp, out, C.ctx_previa(), dry=True)["status"] == "BLOQUEADO"      # typo em enum não vira vídeo errado
+    assert not schema.validar(json.loads((ROOT / "jobs" / "modelo_premium.json").read_text()), [1])[0]
+    assert f"Versão {__version__}" in (ROOT / "README.md").read_text(), "README com versão desatualizada"
+    print("schema OK")

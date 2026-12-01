@@ -44,7 +44,6 @@ class Cam25:
         D = cv2.remap(self.D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - 0.5      # + = perto
         # deslocamento lateral da câmera relativo ao centro do percurso → paralaxe proporcional
         p = M.PRESETS[preset]
-        e = M.ease(t01)
         if p.get("kind") in ("pan", "free") and p["px"][0] != p["px"][1]:
             mid = 0.5 * (self.W - ww)
             tx = left - mid

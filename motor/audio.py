@@ -1,6 +1,5 @@
 """CAMADA 6 — Áudio OPCIONAL: só com --musica arquivo.mp3 (padrão = vídeo mudo)."""
 import subprocess
-from . import config as C
 
 
 def preparar(duracao, saida, musica=None):
